@@ -8,7 +8,7 @@
     "source": "github"
   },
   "websiteUrl": "https://xenoci.com",
-  "version": "0.1.39",
+  "version": "0.1.46",
   "packages": [
     {
       "registryType": "npm",
