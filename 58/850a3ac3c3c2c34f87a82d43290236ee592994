@@ -1,0 +1,16 @@
+npm/package.json
+  h_e90f0321dd544b 3
+server.json
+  h_e90f0321dd544b 11,16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "58850a3ac3c3c2c34f87a82d43290236ee592994",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
