@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "box": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@xenoci/box",
+        "mcp"
+      ]
+    }
+  }
+}

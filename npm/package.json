@@ -1,0 +1,45 @@
+{
+  "name": "@xenoci/box",
+  "version": "0.1.26",
+  "description": "box CLI and MCP server: iOS and Android builds and tests for your coding agent, from any machine.",
+  "mcpName": "io.github.Xeno-CI/box",
+  "bin": {
+    "box": "bin/box.js"
+  },
+  "files": [
+    "bin/box.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "os": [
+    "darwin",
+    "linux"
+  ],
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "ios",
+    "android",
+    "xcode",
+    "simulator",
+    "claude-code",
+    "codex",
+    "cursor",
+    "agents"
+  ],
+  "homepage": "https://xenoci.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Xeno-CI/box-cli.git",
+    "directory": "npm"
+  },
+  "bugs": "https://github.com/Xeno-CI/box-cli/issues",
+  "license": "MIT",
+  "author": "IDEALAB (https://xenoci.com)",
+  "publishConfig": {
+    "access": "public"
+  }
+}

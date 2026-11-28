@@ -1,0 +1,37 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Xeno-CI/box",
+  "title": "box",
+  "description": "iOS and Android builds, tests, screenshots and UI checks for your agent, on a real Mac.",
+  "repository": {
+    "url": "https://github.com/Xeno-CI/box-cli",
+    "source": "github"
+  },
+  "websiteUrl": "https://xenoci.com",
+  "version": "0.1.26",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@xenoci/box",
+      "version": "0.1.26",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ],
+      "environmentVariables": [
+        {
+          "name": "BOX_API_KEY",
+          "description": "Your box API key. Optional: the login tool signs in with GitHub instead.",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}
