@@ -1,11 +1,11 @@
 #!/bin/sh
 # box installer: picks the binary for this OS and CPU, checks it against the server's SHA256SUMS,
-# and puts it at ~/.local/bin/box. Usage: curl -fsSL __BOX_ORIGIN__/install.sh | sh
+# and puts it at ~/.local/bin/box. Usage: curl -fsSL https://xenoci.com/install.sh | sh
 # BOX_VERSION=<version> pins a version (default: latest). BOX_INSTALL_DIR changes the target folder.
 # The API address of this server goes to ~/.config/box/api, so the installed box talks to the server it came from.
 set -eu
 
-origin="${BOX_ORIGIN:-__BOX_ORIGIN__}"
+origin="${BOX_ORIGIN:-https://xenoci.com}"
 version="${BOX_VERSION:-latest}"
 dir="${BOX_INSTALL_DIR:-$HOME/.local/bin}"
 
