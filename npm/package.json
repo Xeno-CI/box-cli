@@ -1,6 +1,6 @@
 {
   "name": "@xenoci/box",
-  "version": "0.1.26",
+  "version": "0.1.27",
   "description": "box CLI and MCP server: iOS and Android builds and tests for your coding agent, from any machine.",
   "mcpName": "io.github.Xeno-CI/box",
   "bin": {
