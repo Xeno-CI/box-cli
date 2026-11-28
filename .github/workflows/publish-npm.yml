@@ -1,0 +1,26 @@
+# Publishes npm/ as @xenoci/box through npm trusted publishing (GitHub OIDC; no npm token is stored anywhere).
+# The package's Trusted Publisher on npmjs.com names this repository and this file (publish-npm.yml).
+# Run it after changing npm/ or bumping npm/package.json's version:
+#   gh workflow run publish-npm.yml -R Xeno-CI/box-cli
+# Then publish the MCP Registry entry: gh workflow run publish-mcp-registry.yml -R Xeno-CI/box-cli
+name: Publish to npm
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # npm trusted publishing and provenance
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Publish
+        working-directory: npm
+        run: npm publish --access public --provenance
