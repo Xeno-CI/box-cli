@@ -1,0 +1,107 @@
+# Installs @xenoci/box on clean GitHub runners the way users do and checks what each platform gets, with xenoci.com
+# unreachable so the binary can only come from the package:
+#   Linux x64, Linux arm64, macOS arm64: `box --version` prints the version, from a sudo-free --prefix install and npx.
+#   macOS Intel, Windows: `box` prints one line saying the platform is not supported and exits 2.
+# `spec` is what npm installs: a published version or tag (@xenoci/box@next), or "pack:<version>" to pack this
+# checkout with that release's binaries first (before anything is published).
+#   gh workflow run test-npm.yml -R Xeno-CI/box-cli -f spec=@xenoci/box@next -f expect=0.1.50
+name: Test npm install
+
+on:
+  workflow_dispatch:
+    inputs:
+      spec:
+        description: what to install (@xenoci/box@next, @xenoci/box@0.1.50, or pack:<version>)
+        required: true
+      expect:
+        description: the version box --version must print
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    if: startsWith(inputs.spec, 'pack:')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - env:
+          SPEC: ${{ inputs.spec }}
+        run: |
+          sh npm/prepare.sh "${SPEC#pack:}"
+          (cd npm && npm pack --pack-destination "$RUNNER_TEMP/pkg")
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pkg
+          path: ${{ runner.temp }}/pkg/*.tgz
+
+  install:
+    needs: pack
+    if: ${{ !cancelled() && (needs.pack.result == 'success' || needs.pack.result == 'skipped') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, supported: true }
+          - { os: ubuntu-24.04-arm, supported: true }
+          - { os: macos-15, supported: true }
+          - { os: macos-15-intel, supported: false }
+          - { os: windows-latest, supported: false }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - if: startsWith(inputs.spec, 'pack:')
+        uses: actions/download-artifact@v4
+        with:
+          name: pkg
+          path: ${{ runner.temp }}/pkg
+      - if: startsWith(inputs.spec, 'pack:')
+        run: echo "SPEC_FILE=$(ls "$RUNNER_TEMP"/pkg/*.tgz)" >> "$GITHUB_ENV"
+      - name: Make xenoci.com unreachable
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then
+            echo '127.0.0.1 xenoci.com api.xenoci.com' >> /c/Windows/System32/drivers/etc/hosts
+          else
+            echo '127.0.0.1 xenoci.com api.xenoci.com' | sudo tee -a /etc/hosts
+          fi
+          if curl -sS -m 5 -o /dev/null https://xenoci.com/download/latest; then echo "xenoci.com still reachable"; exit 1; fi
+          echo XENOCI_BLOCKED
+      - name: Install without sudo and run
+        env:
+          SPEC: ${{ inputs.spec }}
+          EXPECT: ${{ inputs.expect }}
+          SUPPORTED: ${{ matrix.supported }}
+        run: |
+          spec="${SPEC_FILE:-$SPEC}"
+          prefix="$HOME/.local"
+          npm install -g --prefix "$prefix" "$spec"
+          if [ "$RUNNER_OS" = Windows ]; then box="$prefix/box.cmd"; else box="$prefix/bin/box"; fi
+          set +e; out="$("$box" --version 2>&1)"; code=$?; set -e
+          echo "OUT=$out"; echo "EXIT=$code"
+          if [ "$SUPPORTED" = true ]; then
+            [ "$code" = 0 ] && [ "$out" = "box $EXPECT" ] || { echo "FAIL: wanted 'box $EXPECT' exit 0"; exit 1; }
+            set +e; st="$("$box" status 2>&1)"; sc=$?; set -e
+            echo "STATUS_EXIT=$sc $st"
+            [ "$sc" = 3 ] || { echo "FAIL: signed-out status should exit 3"; exit 1; }
+          else
+            [ "$code" = 2 ] && echo "$out" | grep -q 'not supported' || { echo "FAIL: wanted a not-supported line and exit 2"; exit 1; }
+          fi
+          echo RESULT_OK
+      - name: npx
+        if: matrix.supported && !startsWith(inputs.spec, 'pack:')
+        env:
+          SPEC: ${{ inputs.spec }}
+          EXPECT: ${{ inputs.expect }}
+        run: |
+          got="$(cd "$RUNNER_TEMP" && npx -y "$SPEC" --version)"
+          echo "NPX=$got"
+          [ "$got" = "box $EXPECT" ]
