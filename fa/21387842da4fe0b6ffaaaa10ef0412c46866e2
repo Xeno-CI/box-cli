@@ -1,0 +1,18 @@
+.github/workflows/publish-npm.yml
+  h_e90f0321dd544b 4,16,23
+README.md
+  h_e90f0321dd544b 84
+npm/prepare.sh
+  h_e90f0321dd544b 4,9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fa21387842da4fe0b6ffaaaa10ef0412c46866e2",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
