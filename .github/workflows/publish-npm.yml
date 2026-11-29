@@ -74,6 +74,10 @@ jobs:
           else
             npm publish --access public --provenance --tag "$TAG"
           fi
-          now="$(npm view @xenoci/box "dist-tags.$TAG" || true)"
+          # The registry answers a publish before the version is readable ("may take a few minutes").
+          for _ in $(seq 60); do
+            now="$(npm view @xenoci/box "dist-tags.$TAG" 2>/dev/null || true)"
+            [ "$now" = "$VERSION" ] && break; sleep 10
+          done
           echo "DIST_TAG $TAG=$now"
           [ "$now" = "$VERSION" ] || { echo "dist-tag $TAG is $now, not $VERSION: npm dist-tag add @xenoci/box@$VERSION $TAG"; exit 1; }
