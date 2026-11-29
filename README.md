@@ -37,7 +37,7 @@ codex plugin add box@xenoci
 **The CLI** (Linux x86_64 and arm64, WSL, macOS on Apple silicon):
 
 ```sh
-curl -fsSL https://xenoci.com/install.sh | sh
+npm install -g --prefix ~/.local @xenoci/box   # or without Node: curl -fsSL https://xenoci.com/install.sh | sh
 box login        # GitHub sign-in; your first sign-in comes with $10 of credit
 box setup        # box notes in CLAUDE.md / AGENTS.md, the skill for Claude Code and Codex, a Cursor rule
 ```
