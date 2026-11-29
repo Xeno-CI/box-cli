@@ -1,0 +1,20 @@
+.claude-plugin/plugin.json
+  h_e90f0321dd544b 23
+README.md
+  h_e90f0321dd544b 9
+npm/README.md
+  h_e90f0321dd544b 11
+skills/box/SKILL.md
+  h_e90f0321dd544b 34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "15dde82038fc8658792bf9f9ed95b4f06fda62b3",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
