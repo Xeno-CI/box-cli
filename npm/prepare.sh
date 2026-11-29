@@ -1,12 +1,12 @@
 #!/bin/sh
 # Fills npm/vendor/ with the box binaries and SHA256SUMS of one release and sets npm/package.json's version to it, so
 # the package version is always the CLI version. The source is a release folder or URL holding box-linux-x86_64,
-# box-linux-arm64, box-darwin-arm64 and SHA256SUMS (default https://xenoci.com/download/<version>). Every file is
+# box-linux-arm64, box-darwin-arm64 and SHA256SUMS (default https://dev.xenoci.com/download/<version>). Every file is
 # checked against SHA256SUMS and the binary for this machine must print `box <version>`, or nothing is changed.
 # Usage: npm/prepare.sh <version> [<folder or URL>]
 set -eu
 ver="$1"
-src="${2:-https://xenoci.com/download/$ver}"
+src="${2:-https://dev.xenoci.com/download/$ver}"
 case "$ver" in *[!0-9A-Za-z.+-]*|"") echo "bad version: $ver" >&2; exit 2 ;; esac
 here="$(cd "$(dirname "$0")" && pwd)"
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT

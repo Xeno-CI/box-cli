@@ -1,7 +1,7 @@
 # Publishes @xenoci/box <version> through npm trusted publishing (GitHub OIDC; no npm token is stored anywhere).
 # The package's Trusted Publisher on npmjs.com names this repository and this file (publish-npm.yml).
 # The package carries the box binaries of that release: npm/prepare.sh takes them and SHA256SUMS from
-# https://xenoci.com/download/<version> (or `source`), checks every file, and sets the package version to <version>,
+# https://dev.xenoci.com/download/<version> (or `source`), checks every file, and sets the package version to <version>,
 # so the npm version is always the CLI version. Before publishing, the packed tarball is installed on this runner and
 # must print `box <version>` with xenoci.com unreachable. box/deploy/release.sh runs this before it moves latest:
 #   gh workflow run publish-npm.yml -R Xeno-CI/box-cli -f version=0.1.50 -f tag=latest
@@ -13,14 +13,14 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: box version (a folder under xenoci.com/download)
+        description: box version (a folder under dev.xenoci.com/download)
         required: true
       tag:
         description: npm dist-tag to put on it (next to try it first, latest for everyone)
         required: true
         default: latest
       source:
-        description: where the release files are (default https://xenoci.com/download/<version>)
+        description: where the release files are (default https://dev.xenoci.com/download/<version>)
         required: false
 
 permissions:
