@@ -6,7 +6,7 @@ The box CLI and MCP server for coding agents: build, test, screenshot and drive 
 { "mcpServers": { "box": { "command": "npx", "args": ["-y", "@xenoci/box", "mcp"] } } }
 ```
 
-`npx -y @xenoci/box <command>` runs any box command. On first use this package downloads the box binary for your OS and CPU from https://xenoci.com/download/, checks it against the published SHA256SUMS and keeps it in `~/.cache/box/bin/`. Sign in with the MCP `login` tool, `npx -y @xenoci/box login`, or the `BOX_API_KEY` environment variable.
+`npx -y @xenoci/box <command>` runs any box command; to keep `box` on your PATH without `sudo`, run `npm install -g --prefix ~/.local @xenoci/box` (it lands in `~/.local/bin/box`). The package carries the box binaries for Linux (x64, arm64) and Apple silicon Macs with their SHA256SUMS, so nothing else is downloaded and no install script runs; the package version is the box version. Native Windows (use WSL) and Intel Macs are not supported: `box` prints that and exits with code 2. Update with the same `npm install` line and `@latest`.
 
 Docs and source of this package: https://github.com/Xeno-CI/box-cli · Setup: https://xenoci.com/setup
 

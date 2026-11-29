@@ -1,16 +1,35 @@
-# Publishes npm/ as @xenoci/box through npm trusted publishing (GitHub OIDC; no npm token is stored anywhere).
+# Publishes @xenoci/box <version> through npm trusted publishing (GitHub OIDC; no npm token is stored anywhere).
 # The package's Trusted Publisher on npmjs.com names this repository and this file (publish-npm.yml).
-# Run it after changing npm/ or bumping npm/package.json's version:
-#   gh workflow run publish-npm.yml -R Xeno-CI/box-cli
-# Then publish the MCP Registry entry: gh workflow run publish-mcp-registry.yml -R Xeno-CI/box-cli
+# The package carries the box binaries of that release: npm/prepare.sh takes them and SHA256SUMS from
+# https://xenoci.com/download/<version> (or `source`), checks every file, and sets the package version to <version>,
+# so the npm version is always the CLI version. Before publishing, the packed tarball is installed on this runner and
+# must print `box <version>` with xenoci.com unreachable. box/deploy/release.sh runs this before it moves latest:
+#   gh workflow run publish-npm.yml -R Xeno-CI/box-cli -f version=0.1.50 -f tag=latest
+# A version npm already has is not published again (npm refuses a re-publish); the run then only checks that the tag
+# names it (trusted publishing covers `npm publish` only, so a tag move is `npm dist-tag add` by the package owner).
 name: Publish to npm
 
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: box version (a folder under xenoci.com/download)
+        required: true
+      tag:
+        description: npm dist-tag to put on it (next to try it first, latest for everyone)
+        required: true
+        default: latest
+      source:
+        description: where the release files are (default https://xenoci.com/download/<version>)
+        required: false
 
 permissions:
   contents: read
   id-token: write # npm trusted publishing and provenance
+
+concurrency:
+  group: publish-npm
+  cancel-in-progress: false
 
 jobs:
   publish:
@@ -21,6 +40,40 @@ jobs:
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
+      - name: Check inputs
+        env:
+          VERSION: ${{ inputs.version }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+([.+-][0-9A-Za-z.-]+)?$' || { echo "bad version: $VERSION"; exit 2; }
+          echo "$TAG" | grep -Eq '^(latest|next)$' || { echo "tag must be latest or next: $TAG"; exit 2; }
+      - name: Put the release binaries into the package
+        env:
+          VERSION: ${{ inputs.version }}
+          SOURCE: ${{ inputs.source }}
+        run: sh npm/prepare.sh "$VERSION" ${SOURCE:+"$SOURCE"}
+      - name: Install the packed tarball with xenoci.com unreachable
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          (cd npm && npm pack --pack-destination "$RUNNER_TEMP")
+          echo '127.0.0.1 xenoci.com api.xenoci.com' | sudo tee -a /etc/hosts
+          prefix="$RUNNER_TEMP/p"
+          npm install -g --prefix "$prefix" "$RUNNER_TEMP/xenoci-box-$VERSION.tgz"
+          got="$("$prefix/bin/box" --version)"
+          [ "$got" = "box $VERSION" ] || { echo "installed box prints '$got'"; exit 1; }
+          echo "INSTALLED=$got"
       - name: Publish
         working-directory: npm
-        run: npm publish --access public --provenance
+        env:
+          VERSION: ${{ inputs.version }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          if npm view "@xenoci/box@$VERSION" version >/dev/null 2>&1; then
+            echo "@xenoci/box@$VERSION is on npm already, not published again"
+          else
+            npm publish --access public --provenance --tag "$TAG"
+          fi
+          now="$(npm view @xenoci/box "dist-tags.$TAG" || true)"
+          echo "DIST_TAG $TAG=$now"
+          [ "$now" = "$VERSION" ] || { echo "dist-tag $TAG is $now, not $VERSION: npm dist-tag add @xenoci/box@$VERSION $TAG"; exit 1; }

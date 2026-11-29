@@ -1,93 +1,53 @@
 #!/usr/bin/env node
-// @xenoci/box on npm: runs the box CLI, downloading it on first use.
+// @xenoci/box on npm: the box CLI itself. The package carries the static box binaries for Linux (x64, arm64) and
+// Apple silicon Macs in vendor/ (the same files and SHA256SUMS as the release they are named after); this launcher
+// runs the one for this OS and CPU with the same arguments, stdin, stdout and exit code, so `npx -y @xenoci/box mcp`
+// works as an MCP server. It makes no network call and has no install script: everything comes from the npm registry.
 //
-// The CLI is one static binary served from https://xenoci.com/download/<version>/ (the same files install.sh takes).
-// This wrapper asks for the latest version, downloads the build for this OS and CPU, checks it against that version's
-// SHA256SUMS, keeps it in ~/.cache/box/bin/<version>/ and runs it with the same arguments, stdin, stdout and exit code,
-// so `npx -y @xenoci/box mcp` works as an MCP server. Offline, it runs the newest version it already has.
-//
-// Everything the wrapper prints goes to stderr: on stdout an MCP client expects protocol messages only.
+// Everything the launcher prints goes to stderr: on stdout an MCP client expects protocol messages only.
 "use strict";
 
-const crypto = require("crypto");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { spawn } = require("child_process");
 
-const ORIGIN = (process.env.BOX_ORIGIN || "https://xenoci.com").replace(/\/+$/, "");
-const CACHE = process.env.BOX_CACHE_DIR || path.join(process.env.XDG_CACHE_HOME || path.join(os.homedir(), ".cache"), "box");
-const BIN_DIR = path.join(CACHE, "bin");
+const EXIT_UNSUPPORTED = 2; // the CLI's usage/platform exit code (agent.md: "this OS is not supported", exit 2)
 
-function target() {
-  const plat = { darwin: "darwin", linux: "linux" }[process.platform];
-  const arch = { x64: "x86_64", arm64: "arm64" }[process.arch];
-  if (!plat || !arch || (plat === "darwin" && arch !== "arm64")) {
-    throw new Error(`box runs on Linux (x64, arm64) and Apple silicon Macs, not ${process.platform} ${process.arch}`);
+function binaryName() {
+  const { platform, arch } = process;
+  if (platform === "linux" && (arch === "x64" || arch === "arm64")) return `box-linux-${arch === "x64" ? "x86_64" : "arm64"}`;
+  if (platform === "darwin" && arch === "arm64") return "box-darwin-arm64";
+  if (platform === "darwin") return { unsupported: "on macOS only Apple silicon (arm64) is supported" };
+  if (platform === "win32") return { unsupported: "native Windows is not supported; run box inside WSL (Linux)" };
+  return { unsupported: `this OS or CPU is not supported (${platform} ${arch}); box runs on Linux (x64, arm64), WSL and Apple silicon Macs` };
+}
+
+function main() {
+  const name = binaryName();
+  if (typeof name !== "string") {
+    process.stderr.write(`box: ${name.unsupported}\n`);
+    return process.exit(EXIT_UNSUPPORTED);
   }
-  return `box-${plat}-${arch}`;
-}
-
-async function get(url, timeoutMs) {
-  const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs), headers: { "user-agent": "box-npm" } });
-  if (!res.ok) throw new Error(`${url}: ${res.status} ${res.statusText}`);
-  return Buffer.from(await res.arrayBuffer());
-}
-
-function newestCached(name) {
-  let dirs = [];
+  const file = path.join(__dirname, "..", "vendor", name);
   try {
-    dirs = fs.readdirSync(BIN_DIR).filter((v) => fs.existsSync(path.join(BIN_DIR, v, name)));
-  } catch {}
-  dirs.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-  return dirs.length ? path.join(BIN_DIR, dirs[dirs.length - 1], name) : null;
-}
-
-async function binary() {
-  const name = target();
-  let version = process.env.BOX_VERSION;
-  if (!version) {
-    try {
-      version = (await get(`${ORIGIN}/download/latest`, 5000)).toString().trim();
-    } catch (e) {
-      const cached = newestCached(name);
-      if (cached) return cached;
-      throw new Error(`could not reach ${ORIGIN} to download box: ${e.message}`);
-    }
+    // npm keeps the mode from the tarball, but some installers (an extract with a umask, a copied folder) drop it.
+    if (!(fs.statSync(file).mode & 0o111)) fs.chmodSync(file, 0o755);
+  } catch (e) {
+    process.stderr.write(`box: ${file} is missing from this @xenoci/box install (${e.code || e.message}); reinstall it with npm install -g @xenoci/box@latest\n`);
+    return process.exit(3);
   }
-  if (!/^[0-9A-Za-z.+-]+$/.test(version)) throw new Error(`unexpected version ${JSON.stringify(version)}`);
-  const file = path.join(BIN_DIR, version, name);
-  if (fs.existsSync(file)) return file;
-
-  process.stderr.write(`box: downloading box ${version} for ${name.slice(4)}\n`);
-  const base = `${ORIGIN}/download/${version}`;
-  const [bin, sums] = await Promise.all([get(`${base}/${name}`, 120000), get(`${base}/SHA256SUMS`, 15000)]);
-  const want = sums
-    .toString()
-    .split("\n")
-    .map((l) => l.trim().split(/\s+/))
-    .find(([, f]) => f === name || f === `*${name}`);
-  const got = crypto.createHash("sha256").update(bin).digest("hex");
-  if (!want || want[0] !== got) throw new Error(`checksum mismatch for ${name}; not running it`);
-
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  const tmp = `${file}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, bin, { mode: 0o755 });
-  fs.renameSync(tmp, file); // atomic: a second process never runs half a file
-  return file;
+  // `box setup` registers MCP servers with the command that started box; under npx that is this launcher, not the
+  // binary inside the npx cache (which npm may remove), so say how box was started.
+  const env = { ...process.env };
+  if (!env.BOX_LAUNCHER && /[\\/]_npx[\\/]/.test(__dirname)) env.BOX_LAUNCHER = "npx -y @xenoci/box";
+  const child = spawn(file, process.argv.slice(2), { stdio: "inherit", env });
+  for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(sig, () => child.kill(sig));
+  child.on("exit", (code, signal) => process.exit(signal ? 128 + (os.constants.signals[signal] || 0) : code ?? 0));
+  child.on("error", (e) => {
+    process.stderr.write(`box: ${e.message}\n`);
+    process.exit(3);
+  });
 }
 
-binary()
-  .then((file) => {
-    const child = spawn(file, process.argv.slice(2), { stdio: "inherit" });
-    for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(sig, () => child.kill(sig));
-    child.on("exit", (code, signal) => process.exit(signal ? 128 + (os.constants.signals[signal] || 0) : code ?? 0));
-    child.on("error", (e) => {
-      process.stderr.write(`box: ${e.message}\n`);
-      process.exit(2);
-    });
-  })
-  .catch((e) => {
-    process.stderr.write(`box: ${e.message}\n`);
-    process.exit(e.message.startsWith("box runs on") ? 2 : 3);
-  });
+main();
