@@ -1,0 +1,14 @@
+npm/bin/box.js
+  h_e90f0321dd544b 21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d0bfe0ac8a2ea7d1b97d64d2965d41277051d1b5",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
