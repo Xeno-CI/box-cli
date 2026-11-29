@@ -18,7 +18,7 @@ function binaryName() {
   const { platform, arch } = process;
   if (platform === "linux" && (arch === "x64" || arch === "arm64")) return `box-linux-${arch === "x64" ? "x86_64" : "arm64"}`;
   if (platform === "darwin" && arch === "arm64") return "box-darwin-arm64";
-  if (platform === "darwin") return { unsupported: "on macOS only Apple silicon (arm64) is supported" };
+  if (platform === "darwin") return { unsupported: "Intel Macs are not supported; box needs a Mac with Apple silicon (arm64)" };
   if (platform === "win32") return { unsupported: "native Windows is not supported; run box inside WSL (Linux)" };
   return { unsupported: `this OS or CPU is not supported (${platform} ${arch}); box runs on Linux (x64, arm64), WSL and Apple silicon Macs` };
 }
