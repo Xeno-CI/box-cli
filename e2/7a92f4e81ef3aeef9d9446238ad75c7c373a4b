@@ -1,0 +1,14 @@
+.github/workflows/test-npm.yml
+  h_e90f0321dd544b 1-107
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e27a92f4e81ef3aeef9d9446238ad75c7c373a4b",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
