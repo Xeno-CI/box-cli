@@ -6,7 +6,7 @@
 
 The quickest way: paste this into your agent
 
-> Set up box with https://xenoci.com/setup
+> Set up XenoCI Box with https://docs.xenoci.com/setup
 
 Or pick your client:
 

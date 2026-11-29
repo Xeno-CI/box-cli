@@ -31,4 +31,4 @@ Exit codes: 0 ok, 1 build or tests failed (read the errors, fix, run again), 2 b
 3 box's side or the account. Do not retry exit 3 in a loop; tell the user what the message says.
 
 In cloud agents set the `BOX_API_KEY` secret instead of logging in. Never ask for a key in the chat or write it into the repo.
-Full instructions: https://xenoci.com/setup
+Full instructions: https://docs.xenoci.com/setup
