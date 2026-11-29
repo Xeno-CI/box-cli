@@ -1,23 +1,20 @@
 {
   "name": "@xenoci/box",
-  "version": "0.1.27",
-  "description": "box CLI and MCP server: iOS and Android builds and tests for your coding agent, from any machine.",
+  "version": "0.1.46",
+  "description": "box CLI and MCP server: iOS and Android builds and tests for your coding agent, from any machine. The binaries ship inside this package.",
   "mcpName": "io.github.Xeno-CI/box",
   "bin": {
     "box": "bin/box.js"
   },
   "files": [
     "bin/box.js",
+    "vendor/",
     "README.md",
     "LICENSE"
   ],
   "engines": {
     "node": ">=18"
   },
-  "os": [
-    "darwin",
-    "linux"
-  ],
   "keywords": [
     "mcp",
     "mcp-server",
