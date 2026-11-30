@@ -6,7 +6,7 @@
 
 The quickest way: paste this into your agent
 
-> Set up box with https://xenoci.com/setup
+> Set up XenoCI Box with https://docs.xenoci.com/setup
 
 Or pick your client:
 
@@ -38,7 +38,7 @@ codex plugin add box@xenoci
 
 ```sh
 npm install -g --prefix ~/.local @xenoci/box   # or without Node: curl -fsSL https://xenoci.com/install.sh | sh
-box login        # GitHub sign-in; your first sign-in comes with $10 of credit
+box login        # GitHub sign-in; your first sign-in adds $10 of credit, good for 1 year (once per GitHub account). That is about 200 iOS minutes or 500 Android minutes.
 box setup        # box notes in CLAUDE.md / AGENTS.md, the skill for Claude Code and Codex, a Cursor rule
 ```
 
@@ -77,7 +77,7 @@ Sign in with `box login` (or the MCP `login` tool), or set `BOX_API_KEY` as a se
 
 ## Pricing
 
-Prepaid USD balance; only the time a build or test runs is charged, per started minute. `box status` shows your balance and the current per-minute rates, and https://xenoci.com lists the prices. Your first GitHub sign-in comes with $10.
+Prepaid USD balance; only the time a build or test runs is charged, per started minute. `box status` shows your balance and the current per-minute rates, and https://xenoci.com lists the prices. Your first sign-in adds $10 of credit, good for 1 year (once per GitHub account). That is about 200 iOS minutes or 500 Android minutes.
 
 ## This repository
 
