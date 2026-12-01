@@ -82,7 +82,7 @@ Prepaid USD balance; only the time a build or test runs is charged, per started 
 
 ## This repository
 
-The open parts of box: the Claude Code plugin (`.claude-plugin/`, `skills/`, `.mcp.json`), the Codex plugin (`.codex-plugin/`, `.agents/plugins/`), the `@xenoci/box` npm package (`npm/`, which carries the CLI binaries inside the package, checked against SHA256SUMS when it is published), the MCP Registry entry (`server.json`) and `install.sh`. The CLI source and the service are not published here.
+The open parts of box: the Claude Code plugin (`.claude-plugin/`, `skills/`, `.mcp.json`), the Codex plugin (`.codex-plugin/`, `.agents/plugins/`), the `@xenoci/box` npm package (`npm/`, which carries the CLI binaries inside the package, checked against SHA256SUMS when it is published), the MCP Registry entry (`server.json`), `install.sh` and `install.ps1`. The CLI source and the service are not published here.
 
 Report bugs and ask questions in [Issues](https://github.com/Xeno-CI/box-cli/issues), or run `box feedback "<note>"` to send a note with your last job attached. By using box you agree to the [Terms](https://xenoci.com/terms) and [Privacy Policy](https://xenoci.com/privacy). box is made by IDEALAB. MIT licensed.
 
