@@ -1,0 +1,22 @@
+.github/workflows/test-npm.yml
+  h_e90f0321dd544b 3-4,52-54
+README.md
+  h_e90f0321dd544b 3,37,41
+npm/README.md
+  h_e90f0321dd544b 3,9
+npm/bin/box.js
+  h_e90f0321dd544b 2-3,19-24,36-37
+npm/prepare.sh
+  h_e90f0321dd544b 3-4,13-14,21,24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c0c34ebae2fc54353dc16a6c7d355e5bf708fef3",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
