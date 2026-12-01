@@ -5,7 +5,7 @@ description: Build, test, screenshot and drive an iOS app on a real Mac with the
 
 # box
 
-If `box` is not on this machine, install it first: `npm install -g --prefix ~/.local @xenoci/box@latest` (or run any command as `npx -y @xenoci/box@latest <command>`; without Node, `curl -fsSL https://xenoci.com/install.sh | sh` takes the same files from npm). No sudo; then `export PATH="$HOME/.local/bin:$PATH"` and follow https://xenoci.com/agent.md from step 2.
+If `box` is not on this machine, install it first: `npm install -g --prefix ~/.local @xenoci/box@latest` (or run any command as `npx -y @xenoci/box@latest <command>`; without Node, `curl -fsSL https://xenoci.com/install.sh | sh` on Linux and macOS or `irm https://xenoci.com/install.ps1 | iex` in Windows PowerShell takes the same files from npm). No sudo or administrator; then `export PATH="$HOME/.local/bin:$PATH"` (Windows: open a new terminal, the installer adds box to the user PATH) and follow https://xenoci.com/agent.md from step 2.
 
 box sends the project folder (changed files only, `.gitignore` respected, `.env` never sent) to a Mac and runs Xcode there.
 

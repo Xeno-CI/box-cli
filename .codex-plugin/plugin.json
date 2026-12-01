@@ -22,7 +22,7 @@
   "interface": {
     "displayName": "box",
     "shortDescription": "iOS and Android builds and tests for your agent",
-    "longDescription": "box sends your project folder (changed files only, .gitignore respected, .env never sent) to a real Mac running Xcode, or to an Android emulator, and returns the result: compile errors as file:line, one line per test, screenshots, and a running app your agent can describe, tap, type into and swipe. Works from Linux, WSL and macOS. Prepaid balance, charged per started minute of build and test time only. The skill runs the box CLI; install it with curl -fsSL https://xenoci.com/install.sh | sh.",
+    "longDescription": "box sends your project folder (changed files only, .gitignore respected, .env never sent) to a real Mac running Xcode, or to an Android emulator, and returns the result: compile errors as file:line, one line per test, screenshots, and a running app your agent can describe, tap, type into and swipe. Works from Windows, Linux and macOS. Prepaid balance, charged per started minute of build and test time only. The skill runs the box CLI; install it with npm install -g @xenoci/box, or without Node with curl -fsSL https://xenoci.com/install.sh | sh (Linux, macOS) or irm https://xenoci.com/install.ps1 | iex (Windows PowerShell).",
     "developerName": "IDEALAB",
     "category": "Developer Tools",
     "capabilities": [
