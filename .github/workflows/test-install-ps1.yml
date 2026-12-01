@@ -43,3 +43,4 @@ jobs:
           echo STATUS_EXIT=%ERRORLEVEL%
           if not "%ERRORLEVEL%"=="4" exit /b 1
           echo CMD_OK
+          exit /b 0
