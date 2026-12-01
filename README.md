@@ -37,8 +37,7 @@ codex plugin add box@xenoci
 **The CLI** (Windows, Linux and macOS, x64 and arm64):
 
 ```sh
-npm install -g --prefix ~/.local @xenoci/box   # or without Node: curl -fsSL https://xenoci.com/install.sh | sh
-                                               # Windows PowerShell without Node: irm https://xenoci.com/install.ps1 | iex
+npm install -g --prefix ~/.local @xenoci/box   # without Node: see https://docs.xenoci.com/ios/install
 box login        # GitHub sign-in; your first sign-in adds $10 of credit, good for 1 year (once per GitHub account). That is about 200 iOS minutes or 500 Android minutes.
 box setup        # box notes in CLAUDE.md / AGENTS.md, the skill for Claude Code and Codex, a Cursor rule
 ```
