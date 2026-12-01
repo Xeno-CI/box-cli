@@ -1,6 +1,6 @@
 # box
 
-**iOS and Android builds and tests for your coding agent, from any machine.** Claude Code, Codex, Cursor or any MCP client runs `box build`, `box test` or `box screenshot` from Linux, WSL or macOS; the iOS job runs in Xcode on a real Mac, the Android job on an emulator, and the result comes back to the agent: compile errors as `file:line`, one line per test, screenshots, and a running app it can read, tap, type into and swipe.
+**iOS and Android builds and tests for your coding agent, from any machine.** Claude Code, Codex, Cursor or any MCP client runs `box build`, `box test` or `box screenshot` from Windows, Linux or macOS; the iOS job runs in Xcode on a real Mac, the Android job on an emulator, and the result comes back to the agent: compile errors as `file:line`, one line per test, screenshots, and a running app it can read, tap, type into and swipe.
 
 ## Set up
 
@@ -34,10 +34,11 @@ codex plugin add box@xenoci
 }
 ```
 
-**The CLI** (Linux x86_64 and arm64, WSL, macOS on Apple silicon):
+**The CLI** (Windows, Linux and macOS, x64 and arm64):
 
 ```sh
 npm install -g --prefix ~/.local @xenoci/box   # or without Node: curl -fsSL https://xenoci.com/install.sh | sh
+                                               # Windows PowerShell without Node: irm https://xenoci.com/install.ps1 | iex
 box login        # GitHub sign-in; your first sign-in adds $10 of credit, good for 1 year (once per GitHub account). That is about 200 iOS minutes or 500 Android minutes.
 box setup        # box notes in CLAUDE.md / AGENTS.md, the skill for Claude Code and Codex, a Cursor rule
 ```

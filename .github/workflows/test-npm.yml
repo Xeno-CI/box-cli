@@ -1,7 +1,7 @@
 # Installs @xenoci/box on clean GitHub runners the way users do and checks what each platform gets, with xenoci.com
 # unreachable so the binary can only come from the package:
-#   Linux x64, Linux arm64, macOS arm64: `box --version` prints the version, from a sudo-free --prefix install and npx.
-#   macOS Intel, Windows: `box` prints one line saying the platform is not supported and exits 2.
+#   Linux x64 and arm64, macOS arm64 and Intel, Windows x64 and arm64: `box --version` prints the version, from a sudo-free
+#   --prefix install and npx.
 # `spec` is what npm installs: a published version or tag (@xenoci/box@next), or "pack:<version>" to pack this
 # checkout with that release's binaries first (before anything is published).
 #   gh workflow run test-npm.yml -R Xeno-CI/box-cli -f spec=@xenoci/box@next -f expect=0.1.50
@@ -49,8 +49,9 @@ jobs:
           - { os: ubuntu-24.04, supported: true }
           - { os: ubuntu-24.04-arm, supported: true }
           - { os: macos-15, supported: true }
-          - { os: macos-15-intel, supported: false }
-          - { os: windows-latest, supported: false }
+          - { os: macos-15-intel, supported: true }
+          - { os: windows-latest, supported: true }
+          - { os: windows-11-arm, supported: true }
     runs-on: ${{ matrix.os }}
     defaults:
       run:
