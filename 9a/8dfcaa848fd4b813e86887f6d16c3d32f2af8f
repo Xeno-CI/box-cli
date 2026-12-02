@@ -1,0 +1,18 @@
+.claude-plugin/plugin.json
+  h_e90f0321dd544b 4
+.codex-plugin/plugin.json
+  h_e90f0321dd544b 3
+server.json
+  h_e90f0321dd544b 11,16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9a8dfcaa848fd4b813e86887f6d16c3d32f2af8f",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
