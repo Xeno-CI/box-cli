@@ -1,5 +1,7 @@
 # box
 
+[![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/xeno-ci/box-cli)
+
 **iOS and Android builds and tests for your coding agent, from any machine.** Claude Code, Codex, Cursor or any MCP client runs `box build`, `box test` or `box screenshot` from Windows, Linux or macOS; the iOS job runs in Xcode on a real Mac, the Android job on an emulator, and the result comes back to the agent: compile errors as `file:line`, one line per test, screenshots, and a running app it can read, tap, type into and swipe.
 
 ## Set up
