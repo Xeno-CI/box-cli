@@ -1,10 +1,3 @@
-# Installs @xenoci/box on clean GitHub runners the way users do and checks what each platform gets, with xenoci.com
-# unreachable so the binary can only come from the package:
-#   Linux x64 and arm64, macOS arm64 and Intel, Windows x64 and arm64: `box --version` prints the version, from a sudo-free
-#   --prefix install and npx.
-# `spec` is what npm installs: a published version or tag (@xenoci/box@next), or "pack:<version>" to pack this
-# checkout with that release's binaries first (before anything is published).
-#   gh workflow run test-npm.yml -R Xeno-CI/box-cli -f spec=@xenoci/box@next -f expect=0.1.50
 name: Test npm install
 
 on:
@@ -92,9 +85,7 @@ jobs:
             [ "$code" = 0 ] && [ "$out" = "box $EXPECT" ] || { echo "FAIL: wanted 'box $EXPECT' exit 0"; exit 1; }
             set +e; st="$("$box" status 2>&1)"; sc=$?; set -e
             echo "STATUS_EXIT=$sc $st"
-            # Signed out: 4 (box 0.1.51+), 3 before; with xenoci.com unreachable either answer is a box that runs.
             [ "$sc" = 3 ] || [ "$sc" = 4 ] || { echo "FAIL: signed-out status should exit 3 or 4"; exit 1; }
-            # Sign-in starts: against dev.xenoci.com (not blocked) `box login --no-browser` prints the sign-in link and exits 0.
             set +e; lo="$(BOX_API=dev "$box" login --no-browser 2>&1)"; lc=$?; set -e
             echo "LOGIN_EXIT=$lc $lo"
             [ "$lc" = 0 ] && echo "$lo" | grep -q 'https://[^ ]*login' || { echo "FAIL: login --no-browser should print a sign-in link and exit 0"; exit 1; }

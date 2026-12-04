@@ -1,12 +1,3 @@
-# Publishes @xenoci/box <version> through npm trusted publishing (GitHub OIDC; no npm token is stored anywhere).
-# The package's Trusted Publisher on npmjs.com names this repository and this file (publish-npm.yml).
-# The package carries the box binaries of that release: npm/prepare.sh takes them and SHA256SUMS from
-# https://xenoci.com/download/<version> (or `source`), checks every file, and sets the package version to <version>,
-# so the npm version is always the CLI version. Before publishing, the packed tarball is installed on this runner and
-# must print `box <version>` with xenoci.com unreachable. box/deploy/release.sh runs this before it moves latest:
-#   gh workflow run publish-npm.yml -R Xeno-CI/box-cli -f version=0.1.50 -f tag=latest
-# A version npm already has is not published again (npm refuses a re-publish); the run then only checks that the tag
-# names it (trusted publishing covers `npm publish` only, so a tag move is `npm dist-tag add` by the package owner).
 name: Publish to npm
 
 on:
@@ -25,7 +16,7 @@ on:
 
 permissions:
   contents: read
-  id-token: write # npm trusted publishing and provenance
+  id-token: write
 
 concurrency:
   group: publish-npm
@@ -74,7 +65,6 @@ jobs:
           else
             npm publish --access public --provenance --tag "$TAG"
           fi
-          # The registry answers a publish before the version is readable ("may take a few minutes").
           for _ in $(seq 60); do
             now="$(npm view @xenoci/box "dist-tags.$TAG" 2>/dev/null || true)"
             [ "$now" = "$VERSION" ] && break; sleep 10

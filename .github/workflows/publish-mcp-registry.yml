@@ -1,7 +1,3 @@
-# Publishes server.json to the official MCP Registry as io.github.Xeno-CI/box.
-# GitHub's OIDC token proves the run comes from a Xeno-CI repository, so no personal login is involved.
-# Run it after publishing a new @xenoci/box version to npm:
-#   gh workflow run publish-mcp-registry.yml -R Xeno-CI/box-cli
 name: Publish to MCP Registry
 
 on:
@@ -9,7 +5,7 @@ on:
 
 permissions:
   contents: read
-  id-token: write # for the registry's GitHub OIDC login
+  id-token: write
 
 jobs:
   publish:

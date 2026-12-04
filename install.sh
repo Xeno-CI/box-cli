@@ -1,14 +1,4 @@
 #!/bin/sh
-# box installer: picks the binary for this OS and CPU, checks it against SHA256SUMS, and puts it at ~/.local/bin/box.
-# Usage: curl -fsSL https://xenoci.com/install.sh | sh
-# From xenoci.com the binary comes from the npm package @xenoci/box (the same files and SHA256SUMS; 현수 11-29: install
-# from npm), read straight from the npm registry so no Node is needed: the tarball is checked against the registry's
-# sha512 before the binary inside is checked against SHA256SUMS. From another server (dev, a self-hosted box) it comes
-# from that server's /download, which carries that server's own builds.
-# BOX_VERSION=<version> pins a version (default: latest). BOX_INSTALL_DIR changes the target folder.
-# Installed from another server (dev, a self-hosted box), its API address goes to ~/.config/box/api, so the installed box
-# talks to the server it came from. From xenoci.com no address is written and an earlier one is removed: box's own
-# default (api.xenoci.com, where machine calls go; sign-in pages stay on xenoci.com) is used, and follows later releases.
 set -eu
 
 origin="${BOX_ORIGIN:-https://xenoci.com}"
