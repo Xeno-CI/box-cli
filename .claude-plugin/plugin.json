@@ -20,7 +20,7 @@
     "testing",
     "mcp"
   ],
-  "documentationUrl": "https://xenoci.com/setup",
+  "documentationUrl": "https://docs.xenoci.com/setup",
   "supportUrl": "https://github.com/Xeno-CI/box-cli/issues",
   "userConfig": {
     "api_key": {
