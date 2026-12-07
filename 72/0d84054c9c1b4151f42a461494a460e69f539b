@@ -1,0 +1,20 @@
+.claude-plugin/plugin.json
+  h_e90f0321dd544b 4
+.codex-plugin/plugin.json
+  h_e90f0321dd544b 3
+server.json
+  h_e90f0321dd544b 11,16
+skills/box/SKILL.md
+  h_e90f0321dd544b 28-31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "720d84054c9c1b4151f42a461494a460e69f539b",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
