@@ -25,10 +25,10 @@ box sends the project folder (changed files only, `.gitignore` respected, `.env`
    taps an element after launch to reach code behind a button. It replaces the open `box run` session.
 6. `box logs` follows the last job again; `box cancel` stops it (exit 130). Results are saved under `.box/out/<job>/`.
    `--json` prints one JSON event per line, the last one `{"t":"result",…,"billed_seconds":…}`.
-   GitHub Actions and GitLab CI also run here: `box ci connect --org` (or `--personal`) prints the install link and waits for the
-   connection, then the workflow uses `runs-on: xenoci` (GitLab: `box ci gitlab connect <glrt-token>`, `tags: [xenoci]`).
-   `box ci status` is one screen: accounts, balance, running and queued CI jobs; `box ci jobs`, `box ci logs <id> [--follow]`,
-   `box ci debug <id>` (failing step, hint, last 200 log lines), `box ci disconnect <id-or-name>`.
+   GitHub Actions without an API key: Linux jobs stay as they are, only the Mac (iOS) step runs on box. `box ci connect OWNER/NAME`
+   lets that repository's workflow build on this account (GitHub's OIDC token proves the run), `box ci init` writes .github/workflows/box.yml
+   (iOS test on pushes and pull requests, TestFlight from a tag), `box ci check-signing` says whether TestFlight runs have their key and
+   certificate, `box ci repos` lists connections, `box ci disconnect OWNER/NAME` ends one.
 7. A job that failed on box's side (the Mac, a time limit, a lost connection; it ends with `box: looks like our side`) or was charged wrong:
    `box report <job> --reason "<what went wrong>"` (alias `box bug`) opens a refund claim; `box claims` shows the result. Do not report
    your app's own compile errors or failing tests. Any other problem with box itself: `box feedback "<what happened>"`.
