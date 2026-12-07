@@ -23,7 +23,7 @@ permissions:
 jobs:
   pack:
     if: startsWith(inputs.spec, 'pack:')
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64, selfbuild-any]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
