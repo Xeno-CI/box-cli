@@ -8,12 +8,12 @@
     "source": "github"
   },
   "websiteUrl": "https://xenoci.com",
-  "version": "0.1.56",
+  "version": "0.1.57",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@xenoci/box",
-      "version": "0.1.56",
+      "version": "0.1.57",
       "transport": {
         "type": "stdio"
       },
