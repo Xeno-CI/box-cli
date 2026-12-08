@@ -1,0 +1,14 @@
+npm/prepare.sh
+  h_e90f0321dd544b 21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d3d17730c2e0c99c098e13cff25c8f3eb2f972ec",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
