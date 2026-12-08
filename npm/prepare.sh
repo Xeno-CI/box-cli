@@ -17,8 +17,8 @@ for n in SHA256SUMS $names; do
     *) cp "$src/$n" "$tmp/$n" ;;
   esac
 done
-(cd "$tmp" && sha256sum -c SHA256SUMS)
 for n in $names; do grep -q " \*\{0,1\}$n\$" "$tmp/SHA256SUMS" || { echo "SHA256SUMS has no $n" >&2; exit 1; }; done
+(cd "$tmp" && for n in $names; do grep " \*\{0,1\}$n\$" SHA256SUMS; done | sha256sum -c -)
 chmod 755 "$tmp"/box-*
 case "$(uname -s)-$(uname -m)" in
   Linux-x86_64) self=box-linux-x86_64 ;; Linux-aarch64) self=box-linux-arm64 ;; Darwin-arm64) self=box-darwin-arm64 ;; Darwin-x86_64) self=box-darwin-x86_64 ;; *) self= ;;
