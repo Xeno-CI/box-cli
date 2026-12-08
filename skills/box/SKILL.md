@@ -44,6 +44,9 @@ box sends the project folder (changed files only, `.gitignore` respected, `.env`
    goes back. `box play upload app.aab --package <id> --key <service-account.json>` puts a build on the Play internal track.
    `box notify add <Slack or Discord webhook URL> [--on failed]` posts one line when a job ends. Only use a URL or key the user gave you.
 
+Uploads with a GitHub organization's key may be for its owners only. If ship answers that an owner must approve the request, tell the user
+and stop; an owner approves with `box team approve <id>` or the org_ship_decide tool (`box apple settings --ship-by` changes who may ship).
+
 Exit codes: 0 ok, 1 build or tests failed (read the errors, fix, run again), 2 bad usage or a local problem,
 3 box's side or the account. Do not retry exit 3 in a loop; tell the user what the message says.
 4 not signed in yet: run `box login --no-browser`, give the user the link, then `box login --no-browser --wait` until it says signed in.
