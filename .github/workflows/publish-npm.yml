@@ -15,6 +15,9 @@ on:
       source:
         description: where the hand-published release files are (default https://xenoci.com/download/<version>)
         required: false
+      dry_ref:
+        description: build this xenoci commit only (no tag, no npm) to check the build
+        required: false
 
 permissions:
   contents: write
@@ -27,6 +30,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
+  GH_REPO: ${{ github.repository }}
   SRC_REPO: Xeno-CI/xenoci
   SRC_BRANCH: dev
   PROD_REF: tags/prod-deployed
@@ -58,6 +62,7 @@ jobs:
           HAND_VERSION: ${{ inputs.version }}
           HAND_TAG: ${{ inputs.tag }}
           HAND_SOURCE: ${{ inputs.source }}
+          DRY_REF: ${{ inputs.dry_ref }}
           SRC_TOKEN: ${{ steps.src.outputs.token }}
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -68,8 +73,13 @@ jobs:
             echo "$HAND_TAG" | grep -Eq '^(latest|next)$' || { echo "tag must be latest or next: $HAND_TAG"; exit 2; }
             out action hand; out version "$HAND_VERSION"; out tag "$HAND_TAG"; out source "$HAND_SOURCE"; exit 0
           fi
-          src() { GH_TOKEN="$SRC_TOKEN" gh api "repos/$SRC_REPO/$1"; }
+          src() { p="$1"; shift; GH_TOKEN="$SRC_TOKEN" gh api "repos/$SRC_REPO/$p" "$@"; }
           newest() { sort -V | tail -1; }
+          if [ -n "$DRY_REF" ]; then
+            dsha=$(src "commits/$DRY_REF" --jq .sha)
+            dver=$(src "contents/box/cli/Cargo.toml?ref=$dsha" --jq .content | base64 -d | sed -n 's/^version = "\(.*\)"/\1/p' | head -1)
+            out action dry; out version "$dver"; out tag next; out sha "$dsha"; exit 0
+          fi
           sha=$(src "commits/$SRC_BRANCH" --jq .sha)
           dev_ver=$(src "contents/box/cli/Cargo.toml?ref=$sha" --jq .content | base64 -d | sed -n 's/^version = "\(.*\)"/\1/p' | head -1)
           published=$(npm view @xenoci/box versions --json | jq -r '.[]' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$')
@@ -115,7 +125,7 @@ jobs:
 
   build:
     needs: plan
-    if: needs.plan.outputs.action == 'build'
+    if: needs.plan.outputs.action == 'build' || needs.plan.outputs.action == 'dry'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
