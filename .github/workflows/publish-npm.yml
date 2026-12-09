@@ -284,10 +284,21 @@ jobs:
           echo "LISTED ${listed:-none}"
           [ "$listed" = "$VERSION" ]
           h="$(mktemp -d)"
-          got="$(cd "$h" && env -i PATH="$PATH" HOME="$h" npm_config_cache="$h/.npm" npx -y "@xenoci/box@$VERSION" --version)"
+          npx_clean() {
+            local spec=$1 cache=$2 got="" try
+            for try in 1 2 3 4 5; do
+              rm -rf "$h/$cache"
+              got="$(cd "$h" && env -i PATH="$PATH" HOME="$h" npm_config_cache="$h/$cache" npx -y --prefer-online "$spec" --version 2>/dev/null | tail -1)" || true
+              [ "$got" = "box $VERSION" ] && break
+              echo "npx $spec try $try: '${got}', npm metadata may lag; again in 30 s" >&2
+              sleep 30
+            done
+            printf '%s' "$got"
+          }
+          got="$(npx_clean "@xenoci/box@$VERSION" .npm)"
           echo "NPX_CLEAN_HOME=$got"
           [ "$got" = "box $VERSION" ]
-          got="$(cd "$h" && env -i PATH="$PATH" HOME="$h" npm_config_cache="$h/.npm2" npx -y "@xenoci/box@$TAG" --version)"
+          got="$(npx_clean "@xenoci/box@$TAG" .npm2)"
           echo "NPX_TAG_$TAG=$got"
           [ "$got" = "box $VERSION" ]
           if [ "$TAG" = next ]; then
