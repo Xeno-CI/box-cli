@@ -1,13 +1,13 @@
 # box installer for Windows (PowerShell 5.1 or 7, x64 or arm64): picks the binary for this CPU, checks it against
 # SHA256SUMS and puts it at %USERPROFILE%\.local\bin\box.exe, adding that folder to the user's PATH.
-# Usage (PowerShell): irm https://xenoci.com/install.ps1 | iex
-# Usage (cmd):        powershell -ExecutionPolicy Bypass -c "irm https://xenoci.com/install.ps1 | iex"
-# The same two routes as install.sh: from xenoci.com the binary comes from the npm package @xenoci/box, read straight from
+# Usage (PowerShell): irm https://xenobox.dev/install.ps1 | iex
+# Usage (cmd):        powershell -ExecutionPolicy Bypass -c "irm https://xenobox.dev/install.ps1 | iex"
+# The same two routes as install.sh: from xenobox.dev the binary comes from the npm package @xenoci/box, read straight from
 # the npm registry (no Node needed; the tarball is checked against the registry's sha512 before the binary inside is
 # checked against SHA256SUMS); from another server (dev, a self-hosted box) it comes from that server's /download.
 # $env:BOX_VERSION pins a version (default latest), $env:BOX_INSTALL_DIR changes the folder.
 # Installed from another server, its API address goes to %APPDATA%\box\api so box talks to the server it came from; from
-# xenoci.com no address is written and an earlier one is removed (box's default, api.xenoci.com, is used).
+# xenobox.dev no address is written and an earlier one is removed (box's default, api.xenobox.dev, is used).
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 # irm | iex runs in the user's own shell: exit would close their window, so it throws there and exits only from a file.
@@ -18,7 +18,7 @@ function Fail([string]$msg, [int]$code) {
   if ($fromFile) { exit $code } else { throw "box: $msg" }
 }
 
-$origin = if ($env:BOX_ORIGIN) { $env:BOX_ORIGIN } else { 'https://xenoci.com' }
+$origin = if ($env:BOX_ORIGIN) { $env:BOX_ORIGIN } else { 'https://xenobox.dev' }
 $origin = $origin.TrimEnd('/')
 $version = if ($env:BOX_VERSION) { $env:BOX_VERSION } else { 'latest' }
 $dir = if ($env:BOX_INSTALL_DIR) { $env:BOX_INSTALL_DIR } else { Join-Path $env:USERPROFILE '.local\bin' }
@@ -38,7 +38,7 @@ function Get-File([string]$url, [string]$out) { Invoke-WebRequest -UseBasicParsi
 function Get-Hash([string]$file, [string]$algo) { (Get-FileHash -Algorithm $algo -LiteralPath $file).Hash.ToLowerInvariant() }
 
 try {
-  if ($origin -eq 'https://xenoci.com') {
+  if ($origin -eq 'https://xenobox.dev' -or $origin -eq 'https://xenoci.com') {
     $registry = if ($env:BOX_NPM_REGISTRY) { $env:BOX_NPM_REGISTRY.TrimEnd('/') } else { 'https://registry.npmjs.org' }
     try { $meta = Invoke-RestMethod -UseBasicParsing -Uri "$registry/@xenoci/box/$version" } catch { Fail "could not reach $registry (@xenoci/box@$version)" 3 }
     $version = $meta.version; $tarball = $meta.dist.tarball; $integrity = [string]$meta.dist.integrity
@@ -79,9 +79,9 @@ try {
 
   $conf = if ($env:BOX_CONFIG_DIR) { $env:BOX_CONFIG_DIR } elseif ($env:XDG_CONFIG_HOME) { Join-Path $env:XDG_CONFIG_HOME 'box' } else { Join-Path $env:APPDATA 'box' }
   New-Item -ItemType Directory -Force -Path $conf | Out-Null
-  if ($origin -eq 'https://xenoci.com') {
+  if ($origin -eq 'https://xenobox.dev' -or $origin -eq 'https://xenoci.com') {
     Remove-Item -LiteralPath (Join-Path $conf 'api') -Force -ErrorAction SilentlyContinue
-    $api = 'https://api.xenoci.com/api'
+    $api = 'https://api.xenobox.dev/api'
   } else {
     $api = "$origin/api"
     [IO.File]::WriteAllText((Join-Path $conf 'api'), "$api`n")

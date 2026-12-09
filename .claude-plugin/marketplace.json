@@ -3,7 +3,7 @@
   "description": "box by IDEALAB: iOS and Android builds and tests for your coding agent",
   "owner": {
     "name": "IDEALAB",
-    "url": "https://xenoci.com"
+    "url": "https://xenobox.dev"
   },
   "plugins": [
     {

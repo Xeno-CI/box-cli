@@ -27,7 +27,7 @@
     "cursor",
     "agents"
   ],
-  "homepage": "https://xenoci.com",
+  "homepage": "https://xenobox.dev",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Xeno-CI/box-cli.git",
@@ -35,7 +35,7 @@
   },
   "bugs": "https://github.com/Xeno-CI/box-cli/issues",
   "license": "MIT",
-  "author": "IDEALAB (https://xenoci.com)",
+  "author": "IDEALAB (https://xenobox.dev)",
   "publishConfig": {
     "access": "public"
   }

@@ -5,9 +5,9 @@
   "description": "Build, test, screenshot and debug iOS and Android apps from any machine: your coding agent runs Xcode on a real Mac and gets the result back.",
   "author": {
     "name": "IDEALAB",
-    "url": "https://xenoci.com"
+    "url": "https://xenobox.dev"
   },
-  "homepage": "https://xenoci.com",
+  "homepage": "https://xenobox.dev",
   "repository": "https://github.com/Xeno-CI/box-cli",
   "license": "MIT",
   "keywords": [
@@ -20,7 +20,7 @@
     "testing",
     "mcp"
   ],
-  "documentationUrl": "https://xenoci.com/setup",
+  "documentationUrl": "https://xenobox.dev/setup",
   "supportUrl": "https://github.com/Xeno-CI/box-cli/issues",
   "userConfig": {
     "api_key": {

@@ -1,4 +1,4 @@
-# Installs @xenoci/box on clean GitHub runners the way users do and checks what each platform gets, with xenoci.com
+# Installs @xenoci/box on clean GitHub runners the way users do and checks what each platform gets, with xenobox.dev
 # unreachable so the binary can only come from the package:
 #   Linux x64 and arm64, macOS arm64 and Intel, Windows x64 and arm64: `box --version` prints the version, from a sudo-free
 #   --prefix install and npx.
@@ -67,14 +67,14 @@ jobs:
           path: ${{ runner.temp }}/pkg
       - if: startsWith(inputs.spec, 'pack:')
         run: echo "SPEC_FILE=$(ls "$RUNNER_TEMP"/pkg/*.tgz)" >> "$GITHUB_ENV"
-      - name: Make xenoci.com unreachable
+      - name: Make xenobox.dev unreachable
         run: |
           if [ "$RUNNER_OS" = Windows ]; then
-            echo '127.0.0.1 xenoci.com api.xenoci.com' >> /c/Windows/System32/drivers/etc/hosts
+            echo '127.0.0.1 xenobox.dev api.xenobox.dev' >> /c/Windows/System32/drivers/etc/hosts
           else
-            echo '127.0.0.1 xenoci.com api.xenoci.com' | sudo tee -a /etc/hosts
+            echo '127.0.0.1 xenobox.dev api.xenobox.dev' | sudo tee -a /etc/hosts
           fi
-          if curl -sS -m 5 -o /dev/null https://xenoci.com/download/latest; then echo "xenoci.com still reachable"; exit 1; fi
+          if curl -sS -m 5 -o /dev/null https://xenobox.dev/download/latest; then echo "xenobox.dev still reachable"; exit 1; fi
           echo XENOCI_BLOCKED
       - name: Install without sudo and run
         env:
@@ -92,7 +92,7 @@ jobs:
             [ "$code" = 0 ] && [ "$out" = "box $EXPECT" ] || { echo "FAIL: wanted 'box $EXPECT' exit 0"; exit 1; }
             set +e; st="$("$box" status 2>&1)"; sc=$?; set -e
             echo "STATUS_EXIT=$sc $st"
-            # Signed out: 4 (box 0.1.51+), 3 before; with xenoci.com unreachable either answer is a box that runs.
+            # Signed out: 4 (box 0.1.51+), 3 before; with xenobox.dev unreachable either answer is a box that runs.
             [ "$sc" = 3 ] || [ "$sc" = 4 ] || { echo "FAIL: signed-out status should exit 3 or 4"; exit 1; }
             # Sign-in starts: against dev.xenoci.com (not blocked) `box login --no-browser` prints the sign-in link and exits 0.
             set +e; lo="$(BOX_API=dev "$box" login --no-browser 2>&1)"; lc=$?; set -e
