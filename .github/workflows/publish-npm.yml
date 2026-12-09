@@ -270,6 +270,13 @@ jobs:
           done
           echo "DIST_TAG $TAG=$now"
           [ "$now" = "$VERSION" ]
+          tgz="https://registry.npmjs.org/@xenoci/box/-/box-$VERSION.tgz"
+          for _ in $(seq 90); do
+            code="$(curl -s -o /dev/null -w '%{http_code}' "$tgz" || true)"
+            [ "$code" = 200 ] && break; sleep 20
+          done
+          echo "TARBALL $code $tgz"
+          [ "$code" = 200 ]
           h="$(mktemp -d)"
           got="$(cd "$h" && env -i PATH="$PATH" HOME="$h" npm_config_cache="$h/.npm" npx -y "@xenoci/box@$VERSION" --version)"
           echo "NPX_CLEAN_HOME=$got"
