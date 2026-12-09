@@ -99,7 +99,7 @@ jobs:
               state=$(src "compare/$next_src...$prod" --jq .status)
               echo "production $prod vs next $next source $next_src: $state"
               if [ "$state" = ahead ] || [ "$state" = identical ]; then
-                out action promote; out version "$next"; out tag latest; out sha "$next_src"; exit 0
+                echo "production runs the source of next $next: npm dist-tag add @xenoci/box@$next latest" | tee -a "$GITHUB_STEP_SUMMARY"
               fi
             else
               echo "next $next: source ${next_src:-unknown}, production ${prod:-unknown}; latest stays $latest"
@@ -207,7 +207,7 @@ jobs:
 
   publish:
     needs: [plan, build]
-    if: ${{ !cancelled() && (needs.plan.outputs.action == 'hand' || needs.plan.outputs.action == 'promote' || (needs.plan.outputs.action == 'build' && needs.build.result == 'success')) }}
+    if: ${{ !cancelled() && (needs.plan.outputs.action == 'hand' || (needs.plan.outputs.action == 'build' && needs.build.result == 'success')) }}
     runs-on: ubuntu-latest
     env:
       ACTION: ${{ needs.plan.outputs.action }}
@@ -236,12 +236,10 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/v$VERSION" -f sha="$obj" >/dev/null
           echo "TAGGED=v$VERSION source $SHA"
       - name: Put the release binaries into the package
-        if: env.ACTION != 'promote'
         run: |
           src="$SOURCE"; [ "$ACTION" = build ] && src="$RUNNER_TEMP/dist"
           sh npm/prepare.sh "$VERSION" ${src:+"$src"}
       - name: Install the packed tarball with xenoci.com unreachable
-        if: env.ACTION != 'promote'
         run: |
           set -euo pipefail
           (cd npm && npm pack --pack-destination "$RUNNER_TEMP")
@@ -253,24 +251,14 @@ jobs:
           sudo sed -i '/127.0.0.1 xenoci.com api.xenoci.com/d' /etc/hosts
           echo "INSTALLED=$got"
       - name: Publish
-        if: env.ACTION != 'promote'
         working-directory: npm
         run: |
           set -euo pipefail
-          echo "BEFORE_$TAG=$(npm view @xenoci/box "dist-tags.$TAG")" >> "$GITHUB_ENV"
           if npm view "@xenoci/box@$VERSION" version >/dev/null 2>&1; then
             echo "@xenoci/box@$VERSION is on npm already, not published again"
           else
             npm publish --access public --provenance --tag "$TAG"
           fi
-      - name: Move latest
-        if: env.ACTION == 'promote'
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_DIST_TAG_TOKEN }}
-        run: |
-          set -euo pipefail
-          echo "BEFORE_$TAG=$(npm view @xenoci/box "dist-tags.$TAG")" >> "$GITHUB_ENV"
-          npm dist-tag add "@xenoci/box@$VERSION" "$TAG"
       - name: The tag names the version and a clean HOME runs it with npx
         run: |
           set -euo pipefail
@@ -287,33 +275,15 @@ jobs:
           got="$(cd "$h" && env -i PATH="$PATH" HOME="$h" npm_config_cache="$h/.npm2" npx -y "@xenoci/box@$TAG" --version)"
           echo "NPX_TAG_$TAG=$got"
           [ "$got" = "box $VERSION" ]
-      - name: Plugin manifests and skill follow latest
-        if: env.ACTION == 'promote'
-        run: |
-          set -euo pipefail
-          for f in .claude-plugin/plugin.json .codex-plugin/plugin.json; do
-            jq --arg v "$VERSION" '.version = $v' "$f" > "$RUNNER_TEMP/t" && mv "$RUNNER_TEMP/t" "$f"
-          done
-          jq --arg v "$VERSION" '.version = $v | .packages[0].version = $v' server.json > "$RUNNER_TEMP/t" && mv "$RUNNER_TEMP/t" server.json
-          h="$(mktemp -d)"
-          (cd "$h" && env -i PATH="$PATH" HOME="$h" npx -y "@xenoci/box@$VERSION" setup --print-skill) > skills/box/SKILL.md
-          if git diff --quiet; then echo "PLUGIN_VERSION=$VERSION (already)"; exit 0; fi
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qam "plugin: box $VERSION"
-          git push -q origin HEAD:main
-          gh workflow run publish-mcp-registry.yml -R "$GITHUB_REPOSITORY"
-          echo "PLUGIN_VERSION=$VERSION $(git rev-parse HEAD)"
+          if [ "$TAG" = next ]; then
+            echo "@xenoci/box@$VERSION is on next (source $SHA). 운영 box 판 확인되면 latest 로: npm dist-tag add @xenoci/box@$VERSION latest" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Undo on failure
         if: failure() && env.ACTION != 'hand'
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_DIST_TAG_TOKEN }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          before_var="BEFORE_$TAG"; before="${!before_var:-}"
-          now="$(npm view @xenoci/box "dist-tags.$TAG" 2>/dev/null || true)"
-          if [ -n "$before" ] && [ "$now" != "$before" ]; then
-            npm dist-tag add "@xenoci/box@$before" "$TAG" && echo "RESTORED $TAG=$before"
-          fi
-          if [ "$ACTION" = build ]; then gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/v$VERSION" && echo "DELETED v$VERSION"; fi
+          if [ "$ACTION" = build ] && ! npm view "@xenoci/box@$VERSION" version >/dev/null 2>&1; then gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/v$VERSION" && echo "DELETED v$VERSION"; fi
           gh issue create -R "$GITHUB_REPOSITORY" --title "Automatic release $VERSION ($TAG) failed" --body "$RUN_URL" || true
 
   build-failed:
