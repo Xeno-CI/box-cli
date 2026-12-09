@@ -82,12 +82,13 @@ jobs:
           fi
           sha=$(src "commits/$SRC_BRANCH" --jq .sha)
           dev_ver=$(src "contents/box/cli/Cargo.toml?ref=$sha" --jq .content | base64 -d | sed -n 's/^version = "\(.*\)"/\1/p' | head -1)
-          published=$(npm view @xenoci/box versions --json | jq -r '.[]' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$')
+          published=$(curl -fsSL --retry 3 https://registry.npmjs.org/@xenoci%2fbox | jq -r '.versions | to_entries[] | select(.value.deprecated == null) | .key' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$')
           pub_max=$(echo "$published" | newest)
           latest=$(npm view @xenoci/box dist-tags.latest)
           next=$(npm view @xenoci/box dist-tags.next)
           echo "dev $sha box/cli $dev_ver; npm newest $pub_max, latest $latest, next $next"
-          last_tag=$(git ls-remote --tags "https://github.com/$GITHUB_REPOSITORY" 'refs/tags/v*' | sed 's#.*refs/tags/v##; s#\^{}##' | sort -uV | tail -1)
+          last_tag=""
+          if git ls-remote --exit-code --tags "https://github.com/$GITHUB_REPOSITORY" "refs/tags/v$pub_max" >/dev/null; then last_tag="$pub_max"; fi
           source_of() { gh api "repos/$GITHUB_REPOSITORY/git/refs/tags/v$1" --jq .object.sha 2>/dev/null | xargs -r -I{} gh api "repos/$GITHUB_REPOSITORY/git/tags/{}" --jq .message | sed -n 's/^source \([0-9a-f]\{40\}\)$/\1/p' || true; }
           last_src=""
           if [ -n "$last_tag" ]; then last_src=$(source_of "$last_tag"); fi
@@ -111,7 +112,8 @@ jobs:
           elif [ -n "$last_src" ] && [ "$last_src" != "$sha" ]; then
             changed=$(src "compare/$last_src...$sha" --jq '[.files[]?.filename | select(startswith("box/cli/"))] | length')
             if [ "$changed" -gt 0 ]; then
-              IFS=. read -r ma mi pa <<<"$pub_max"; ver="$ma.$mi.$((pa + 1))"
+              IFS=. read -r ma mi pa <<<"$pub_max"
+              if [ "$pa" -ge 99 ]; then ver="$ma.$((mi + 1)).0"; else ver="$ma.$mi.$((pa + 1))"; fi
               echo "$changed box/cli files changed since $last_src: patch $ver"
             fi
           fi
