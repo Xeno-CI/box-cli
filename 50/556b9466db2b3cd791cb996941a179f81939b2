@@ -1,0 +1,40 @@
+.claude-plugin/marketplace.json
+  h_e90f0321dd544b 6
+.claude-plugin/plugin.json
+  h_e90f0321dd544b 8,10,23
+.codex-plugin/plugin.json
+  h_e90f0321dd544b 7,9,25,33
+.github/workflows/publish-npm.yml
+  h_e90f0321dd544b 9,16,244,248,253
+.github/workflows/test-install-ps1.yml
+  h_e90f0321dd544b 1,24,28
+.github/workflows/test-npm.yml
+  h_e90f0321dd544b 1,70,73,75,77,95
+README.md
+  h_e90f0321dd544b 11,42,82,88
+install.ps1
+  h_e90f0321dd544b 3-5,10,21,41,82,84
+install.sh
+  h_e90f0321dd544b 3-4,10-11,14,35,63-64
+npm/README.md
+  h_e90f0321dd544b 11
+npm/package.json
+  h_e90f0321dd544b 30,38
+npm/prepare.sh
+  h_e90f0321dd544b 4,9
+server.json
+  h_e90f0321dd544b 10
+skills/box/SKILL.md
+  h_e90f0321dd544b 60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "50556b9466db2b3cd791cb996941a179f81939b2",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
