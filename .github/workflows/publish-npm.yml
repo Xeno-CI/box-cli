@@ -277,6 +277,12 @@ jobs:
           done
           echo "TARBALL $code $tgz"
           [ "$code" = 200 ]
+          for _ in $(seq 90); do
+            listed="$(npm view "@xenoci/box@$VERSION" version --prefer-online 2>/dev/null || true)"
+            [ "$listed" = "$VERSION" ] && break; sleep 20
+          done
+          echo "LISTED ${listed:-none}"
+          [ "$listed" = "$VERSION" ]
           h="$(mktemp -d)"
           got="$(cd "$h" && env -i PATH="$PATH" HOME="$h" npm_config_cache="$h/.npm" npx -y "@xenoci/box@$VERSION" --version)"
           echo "NPX_CLEAN_HOME=$got"
