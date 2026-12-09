@@ -1,83 +1,316 @@
-# Publishes @xenoci/box <version> through npm trusted publishing (GitHub OIDC; no npm token is stored anywhere).
-# The package's Trusted Publisher on npmjs.com names this repository and this file (publish-npm.yml).
-# The package carries the box binaries of that release: npm/prepare.sh takes them and SHA256SUMS from
-# https://xenoci.com/download/<version> (or `source`), checks every file, and sets the package version to <version>,
-# so the npm version is always the CLI version. Before publishing, the packed tarball is installed on this runner and
-# must print `box <version>` with xenoci.com unreachable. box/deploy/release.sh runs this before it moves latest:
-#   gh workflow run publish-npm.yml -R Xeno-CI/box-cli -f version=0.1.50 -f tag=latest
-# A version npm already has is not published again (npm refuses a re-publish); the run then only checks that the tag
-# names it (trusted publishing covers `npm publish` only, so a tag move is `npm dist-tag add` by the package owner).
 name: Publish to npm
 
 on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
     inputs:
       version:
-        description: box version (a folder under xenoci.com/download; publish it there first)
-        required: true
+        description: box version already under xenoci.com/download to publish by hand; empty runs the automatic release
+        required: false
       tag:
-        description: npm dist-tag to put on it (next to try it first, latest for everyone)
-        required: true
+        description: npm dist-tag for a hand publish (next or latest)
+        required: false
         default: latest
       source:
-        description: where the release files are (default https://xenoci.com/download/<version>)
+        description: where the hand-published release files are (default https://xenoci.com/download/<version>)
         required: false
 
 permissions:
-  contents: read
-  id-token: write # npm trusted publishing and provenance
+  contents: write
+  id-token: write
+  issues: write
+  actions: write
 
 concurrency:
   group: publish-npm
   cancel-in-progress: false
 
+env:
+  SRC_REPO: Xeno-CI/xenoci
+  SRC_BRANCH: dev
+  PROD_REF: tags/prod-deployed
+  NODE_VERSION: '24'
+
 jobs:
-  publish:
+  plan:
     runs-on: ubuntu-latest
+    outputs:
+      action: ${{ steps.p.outputs.action }}
+      version: ${{ steps.p.outputs.version }}
+      tag: ${{ steps.p.outputs.tag }}
+      source: ${{ steps.p.outputs.source }}
+      sha: ${{ steps.p.outputs.sha }}
+    steps:
+      - uses: actions/create-github-app-token@v2
+        if: inputs.version == ''
+        id: src
+        with:
+          app-id: ${{ vars.XCI_READ_APP_ID }}
+          private-key: ${{ secrets.XCI_READ_APP_KEY }}
+          owner: Xeno-CI
+          repositories: xenoci
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - id: p
+        env:
+          HAND_VERSION: ${{ inputs.version }}
+          HAND_TAG: ${{ inputs.tag }}
+          HAND_SOURCE: ${{ inputs.source }}
+          SRC_TOKEN: ${{ steps.src.outputs.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          out() { echo "$1=$2" | tee -a "$GITHUB_OUTPUT"; }
+          if [ -n "$HAND_VERSION" ]; then
+            echo "$HAND_VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+([.+-][0-9A-Za-z.-]+)?$' || { echo "bad version: $HAND_VERSION"; exit 2; }
+            echo "$HAND_TAG" | grep -Eq '^(latest|next)$' || { echo "tag must be latest or next: $HAND_TAG"; exit 2; }
+            out action hand; out version "$HAND_VERSION"; out tag "$HAND_TAG"; out source "$HAND_SOURCE"; exit 0
+          fi
+          src() { GH_TOKEN="$SRC_TOKEN" gh api "repos/$SRC_REPO/$1"; }
+          newest() { sort -V | tail -1; }
+          sha=$(src "commits/$SRC_BRANCH" --jq .sha)
+          dev_ver=$(src "contents/box/cli/Cargo.toml?ref=$sha" --jq .content | base64 -d | sed -n 's/^version = "\(.*\)"/\1/p' | head -1)
+          published=$(npm view @xenoci/box versions --json | jq -r '.[]' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$')
+          pub_max=$(echo "$published" | newest)
+          latest=$(npm view @xenoci/box dist-tags.latest)
+          next=$(npm view @xenoci/box dist-tags.next)
+          echo "dev $sha box/cli $dev_ver; npm newest $pub_max, latest $latest, next $next"
+          last_tag=$(git ls-remote --tags "https://github.com/$GITHUB_REPOSITORY" 'refs/tags/v*' | sed 's#.*refs/tags/v##; s#\^{}##' | sort -uV | tail -1)
+          source_of() { gh api "repos/$GITHUB_REPOSITORY/git/refs/tags/v$1" --jq .object.sha 2>/dev/null | xargs -r -I{} gh api "repos/$GITHUB_REPOSITORY/git/tags/{}" --jq .message | sed -n 's/^source \([0-9a-f]\{40\}\)$/\1/p' || true; }
+          last_src=""
+          if [ -n "$last_tag" ]; then last_src=$(source_of "$last_tag"); fi
+          echo "last released tag v$last_tag from $last_src"
+          if [ "$next" != "$latest" ] && [ "$(printf '%s\n%s\n' "$next" "$latest" | newest)" = "$next" ]; then
+            next_src=$(source_of "$next")
+            prod=$(src "git/ref/$PROD_REF" --jq .object.sha 2>/dev/null || true)
+            if [ -n "$next_src" ] && [ -n "$prod" ]; then
+              state=$(src "compare/$next_src...$prod" --jq .status)
+              echo "production $prod vs next $next source $next_src: $state"
+              if [ "$state" = ahead ] || [ "$state" = identical ]; then
+                out action promote; out version "$next"; out tag latest; out sha "$next_src"; exit 0
+              fi
+            else
+              echo "next $next: source ${next_src:-unknown}, production ${prod:-unknown}; latest stays $latest"
+            fi
+          fi
+          ver=""
+          if [ "$(printf '%s\n%s\n' "$dev_ver" "$pub_max" | newest)" = "$dev_ver" ] && [ "$dev_ver" != "$pub_max" ]; then
+            ver="$dev_ver"
+          elif [ -n "$last_src" ] && [ "$last_src" != "$sha" ]; then
+            changed=$(src "compare/$last_src...$sha" --jq '[.files[]?.filename | select(startswith("box/cli/"))] | length')
+            if [ "$changed" -gt 0 ]; then
+              IFS=. read -r ma mi pa <<<"$pub_max"; ver="$ma.$mi.$((pa + 1))"
+              echo "$changed box/cli files changed since $last_src: patch $ver"
+            fi
+          fi
+          if [ -n "$ver" ] && [ -n "$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "\"Automatic release $ver\" in:title" --json number --jq '.[].number')" ]; then
+            echo "an open issue reports $ver failed; close it to retry"; ver=""
+          fi
+          if [ -n "$ver" ]; then
+            out action build; out version "$ver"; out tag next; out sha "$sha"; exit 0
+          fi
+          out action none
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.action == 'build'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+      SHA: ${{ needs.plan.outputs.sha }}
+      RUST: 1.100.0
+      ZIG: 0.17.1
+      ZIG_SHA256: 3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a
+      ZIGBUILD: 0.24.1
+      ZIGBUILD_SHA256: f09b180a517af0e4dd4bffc921bb88e5ab705452a9dd948c61e489b3020c68c2
+      XWIN: 0.24.2
+      XWIN_SHA256: b17075336a26dbbb11e6ad02c91b198da175f2fab7e252ca60cce532ab61337d
+      RCODESIGN: 0.29.0
+      RCODESIGN_SHA256: dbe85cedd8ee4217b64e9a0e4c2aef92ab8bcaaa41f20bde99781ff02e600002
+      MACSDK: '26.1'
+      MACSDK_SHA256: beee7212d265a6d2867d0236cc069314b38d5fb3486a6515734e76fa210c784c
+    steps:
+      - uses: actions/create-github-app-token@v2
+        id: src
+        with:
+          app-id: ${{ vars.XCI_READ_APP_ID }}
+          private-key: ${{ secrets.XCI_READ_APP_KEY }}
+          owner: Xeno-CI
+          repositories: xenoci
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ env.SRC_REPO }}
+          ref: ${{ env.SHA }}
+          token: ${{ steps.src.outputs.token }}
+          sparse-checkout: box/cli
+          path: src
+          persist-credentials: false
+      - name: Toolchain (pinned versions and checksums)
+        run: |
+          set -euo pipefail
+          t="$RUNNER_TEMP/tools"; mkdir -p "$t/bin"
+          get() { curl -fsSL --retry 3 -o "$2" "$1"; echo "$3  $2" | sha256sum -c --quiet; }
+          get "https://ziglang.org/download/$ZIG/zig-x86_64-linux-$ZIG.tar.xz" "$t/zig.tar.xz" "$ZIG_SHA256"
+          tar -xJf "$t/zig.tar.xz" -C "$t" && ln -s "$t/zig-x86_64-linux-$ZIG/zig" "$t/bin/zig"
+          get "https://github.com/rust-cross/cargo-zigbuild/releases/download/v$ZIGBUILD/cargo-zigbuild-x86_64-unknown-linux-musl.tar.xz" "$t/zb.tar.xz" "$ZIGBUILD_SHA256"
+          tar -xJf "$t/zb.tar.xz" -C "$t" && mv "$t/cargo-zigbuild-x86_64-unknown-linux-musl/cargo-zigbuild" "$t/bin/"
+          get "https://github.com/rust-cross/cargo-xwin/releases/download/v$XWIN/cargo-xwin-v$XWIN.x86_64-unknown-linux-musl.tar.gz" "$t/xw.tar.gz" "$XWIN_SHA256"
+          tar -xzf "$t/xw.tar.gz" -C "$t/bin" cargo-xwin
+          get "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign/$RCODESIGN/apple-codesign-$RCODESIGN-x86_64-unknown-linux-musl.tar.gz" "$t/rc.tar.gz" "$RCODESIGN_SHA256"
+          tar -xzf "$t/rc.tar.gz" -C "$t" && mv "$t/apple-codesign-$RCODESIGN-x86_64-unknown-linux-musl/rcodesign" "$t/bin/"
+          get "https://github.com/joseluisq/macosx-sdks/releases/download/$MACSDK/MacOSX$MACSDK.sdk.tar.xz" "$t/sdk.tar.xz" "$MACSDK_SHA256"
+          tar -xJf "$t/sdk.tar.xz" -C "$t" && rm "$t"/*.tar.*
+          sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq clang-18 lld-18 llvm-18 >/dev/null
+          echo "$t/bin" >> "$GITHUB_PATH"
+          echo /usr/lib/llvm-18/bin >> "$GITHUB_PATH"
+          echo "SDKROOT=$t/MacOSX$MACSDK.sdk" >> "$GITHUB_ENV"
+          rustup toolchain install "$RUST" --profile minimal --no-self-update \
+            -t x86_64-unknown-linux-musl,aarch64-unknown-linux-musl,aarch64-apple-darwin,x86_64-apple-darwin,x86_64-pc-windows-msvc,aarch64-pc-windows-msvc
+          rustup default "$RUST"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/cargo-xwin
+          key: cargo-xwin-${{ env.XWIN }}
+      - name: Set the release version
+        working-directory: src/box/cli
+        run: |
+          set -euo pipefail
+          sed -i "0,/^version = \".*\"/s//version = \"$VERSION\"/" Cargo.toml
+          awk -v v="$VERSION" '/^name = "box-cli"$/{print; getline; print "version = \"" v "\""; next} {print}' Cargo.lock > Cargo.lock.new && mv Cargo.lock.new Cargo.lock
+          git -C "$GITHUB_WORKSPACE/src" diff --stat
+      - name: Build every platform (box/cli/build-release.sh)
+        working-directory: src/box/cli
+        run: bash build-release.sh "$RUNNER_TEMP/dist"
+      - name: The built binary is this version
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/dist" && sha256sum -c --quiet SHA256SUMS && ls -l
+          [ "$(./box-linux-x86_64 --version)" = "box $VERSION" ]
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: ${{ runner.temp }}/dist
+          retention-days: 30
+
+  publish:
+    needs: [plan, build]
+    if: ${{ !cancelled() && (needs.plan.outputs.action == 'hand' || needs.plan.outputs.action == 'promote' || (needs.plan.outputs.action == 'build' && needs.build.result == 'success')) }}
+    runs-on: ubuntu-latest
+    env:
+      ACTION: ${{ needs.plan.outputs.action }}
+      VERSION: ${{ needs.plan.outputs.version }}
+      TAG: ${{ needs.plan.outputs.tag }}
+      SOURCE: ${{ needs.plan.outputs.source }}
+      SHA: ${{ needs.plan.outputs.sha }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version: 24
+          node-version: ${{ env.NODE_VERSION }}
           registry-url: https://registry.npmjs.org
-      - name: Check inputs
-        env:
-          VERSION: ${{ inputs.version }}
-          TAG: ${{ inputs.tag }}
+      - run: npm install -g npm@12.2.3 && npm --version
+      - uses: actions/download-artifact@v4
+        if: env.ACTION == 'build'
+        with:
+          name: dist
+          path: ${{ runner.temp }}/dist
+      - name: Record the release tag v<version> (source commit in its message)
+        if: env.ACTION == 'build'
         run: |
-          echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+([.+-][0-9A-Za-z.-]+)?$' || { echo "bad version: $VERSION"; exit 2; }
-          echo "$TAG" | grep -Eq '^(latest|next)$' || { echo "tag must be latest or next: $TAG"; exit 2; }
+          set -euo pipefail
+          obj=$(gh api "repos/$GITHUB_REPOSITORY/git/tags" -f tag="v$VERSION" -f message="source $SHA" -f object="$GITHUB_SHA" -f type=commit --jq .sha)
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/v$VERSION" -f sha="$obj" >/dev/null
+          echo "TAGGED=v$VERSION source $SHA"
       - name: Put the release binaries into the package
-        env:
-          VERSION: ${{ inputs.version }}
-          SOURCE: ${{ inputs.source }}
-        run: sh npm/prepare.sh "$VERSION" ${SOURCE:+"$SOURCE"}
-      - name: Install the packed tarball with xenoci.com unreachable
-        env:
-          VERSION: ${{ inputs.version }}
+        if: env.ACTION != 'promote'
         run: |
+          src="$SOURCE"; [ "$ACTION" = build ] && src="$RUNNER_TEMP/dist"
+          sh npm/prepare.sh "$VERSION" ${src:+"$src"}
+      - name: Install the packed tarball with xenoci.com unreachable
+        if: env.ACTION != 'promote'
+        run: |
+          set -euo pipefail
           (cd npm && npm pack --pack-destination "$RUNNER_TEMP")
           echo '127.0.0.1 xenoci.com api.xenoci.com' | sudo tee -a /etc/hosts
           prefix="$RUNNER_TEMP/p"
           npm install -g --prefix "$prefix" "$RUNNER_TEMP/xenoci-box-$VERSION.tgz"
           got="$("$prefix/bin/box" --version)"
           [ "$got" = "box $VERSION" ] || { echo "installed box prints '$got'"; exit 1; }
+          sudo sed -i '/127.0.0.1 xenoci.com api.xenoci.com/d' /etc/hosts
           echo "INSTALLED=$got"
       - name: Publish
+        if: env.ACTION != 'promote'
         working-directory: npm
-        env:
-          VERSION: ${{ inputs.version }}
-          TAG: ${{ inputs.tag }}
         run: |
+          set -euo pipefail
+          echo "BEFORE_$TAG=$(npm view @xenoci/box "dist-tags.$TAG")" >> "$GITHUB_ENV"
           if npm view "@xenoci/box@$VERSION" version >/dev/null 2>&1; then
             echo "@xenoci/box@$VERSION is on npm already, not published again"
           else
             npm publish --access public --provenance --tag "$TAG"
           fi
-          # The registry answers a publish before the version is readable ("may take a few minutes").
+      - name: Move latest
+        if: env.ACTION == 'promote'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_DIST_TAG_TOKEN }}
+        run: |
+          set -euo pipefail
+          echo "BEFORE_$TAG=$(npm view @xenoci/box "dist-tags.$TAG")" >> "$GITHUB_ENV"
+          npm dist-tag add "@xenoci/box@$VERSION" "$TAG"
+      - name: The tag names the version and a clean HOME runs it with npx
+        run: |
+          set -euo pipefail
           for _ in $(seq 60); do
             now="$(npm view @xenoci/box "dist-tags.$TAG" 2>/dev/null || true)"
             [ "$now" = "$VERSION" ] && break; sleep 10
           done
           echo "DIST_TAG $TAG=$now"
-          [ "$now" = "$VERSION" ] || { echo "dist-tag $TAG is $now, not $VERSION: npm dist-tag add @xenoci/box@$VERSION $TAG"; exit 1; }
+          [ "$now" = "$VERSION" ]
+          h="$(mktemp -d)"
+          got="$(cd "$h" && env -i PATH="$PATH" HOME="$h" npm_config_cache="$h/.npm" npx -y "@xenoci/box@$VERSION" --version)"
+          echo "NPX_CLEAN_HOME=$got"
+          [ "$got" = "box $VERSION" ]
+          got="$(cd "$h" && env -i PATH="$PATH" HOME="$h" npm_config_cache="$h/.npm2" npx -y "@xenoci/box@$TAG" --version)"
+          echo "NPX_TAG_$TAG=$got"
+          [ "$got" = "box $VERSION" ]
+      - name: Plugin manifests and skill follow latest
+        if: env.ACTION == 'promote'
+        run: |
+          set -euo pipefail
+          for f in .claude-plugin/plugin.json .codex-plugin/plugin.json; do
+            jq --arg v "$VERSION" '.version = $v' "$f" > "$RUNNER_TEMP/t" && mv "$RUNNER_TEMP/t" "$f"
+          done
+          jq --arg v "$VERSION" '.version = $v | .packages[0].version = $v' server.json > "$RUNNER_TEMP/t" && mv "$RUNNER_TEMP/t" server.json
+          h="$(mktemp -d)"
+          (cd "$h" && env -i PATH="$PATH" HOME="$h" npx -y "@xenoci/box@$VERSION" setup --print-skill) > skills/box/SKILL.md
+          if git diff --quiet; then echo "PLUGIN_VERSION=$VERSION (already)"; exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qam "plugin: box $VERSION"
+          git push -q origin HEAD:main
+          gh workflow run publish-mcp-registry.yml -R "$GITHUB_REPOSITORY"
+          echo "PLUGIN_VERSION=$VERSION $(git rev-parse HEAD)"
+      - name: Undo on failure
+        if: failure() && env.ACTION != 'hand'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_DIST_TAG_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          before_var="BEFORE_$TAG"; before="${!before_var:-}"
+          now="$(npm view @xenoci/box "dist-tags.$TAG" 2>/dev/null || true)"
+          if [ -n "$before" ] && [ "$now" != "$before" ]; then
+            npm dist-tag add "@xenoci/box@$before" "$TAG" && echo "RESTORED $TAG=$before"
+          fi
+          if [ "$ACTION" = build ]; then gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/v$VERSION" && echo "DELETED v$VERSION"; fi
+          gh issue create -R "$GITHUB_REPOSITORY" --title "Automatic release $VERSION ($TAG) failed" --body "$RUN_URL" || true
+
+  build-failed:
+    needs: [plan, build]
+    if: failure() && needs.plan.outputs.action == 'build'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: gh issue create -R "$GITHUB_REPOSITORY" --title "Automatic release ${{ needs.plan.outputs.version }} build failed" --body "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
