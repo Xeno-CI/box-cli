@@ -138,7 +138,7 @@ jobs:
       ZIGBUILD_SHA256: f09b180a517af0e4dd4bffc921bb88e5ab705452a9dd948c61e489b3020c68c2
       XWIN: 0.24.2
       XWIN_SHA256: b17075336a26dbbb11e6ad02c91b198da175f2fab7e252ca60cce532ab61337d
-      RCODESIGN: 0.29.0
+      RCODESIGN_VERSION: 0.29.0
       RCODESIGN_SHA256: dbe85cedd8ee4217b64e9a0e4c2aef92ab8bcaaa41f20bde99781ff02e600002
       MACSDK: '26.1'
       MACSDK_SHA256: beee7212d265a6d2867d0236cc069314b38d5fb3486a6515734e76fa210c784c
@@ -169,8 +169,8 @@ jobs:
           tar -xJf "$t/zb.tar.xz" -C "$t" && mv "$t/cargo-zigbuild-x86_64-unknown-linux-musl/cargo-zigbuild" "$t/bin/"
           get "https://github.com/rust-cross/cargo-xwin/releases/download/v$XWIN/cargo-xwin-v$XWIN.x86_64-unknown-linux-musl.tar.gz" "$t/xw.tar.gz" "$XWIN_SHA256"
           tar -xzf "$t/xw.tar.gz" -C "$t/bin" cargo-xwin
-          get "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign/$RCODESIGN/apple-codesign-$RCODESIGN-x86_64-unknown-linux-musl.tar.gz" "$t/rc.tar.gz" "$RCODESIGN_SHA256"
-          tar -xzf "$t/rc.tar.gz" -C "$t" && mv "$t/apple-codesign-$RCODESIGN-x86_64-unknown-linux-musl/rcodesign" "$t/bin/"
+          get "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign/$RCODESIGN_VERSION/apple-codesign-$RCODESIGN_VERSION-x86_64-unknown-linux-musl.tar.gz" "$t/rc.tar.gz" "$RCODESIGN_SHA256"
+          tar -xzf "$t/rc.tar.gz" -C "$t" && mv "$t/apple-codesign-$RCODESIGN_VERSION-x86_64-unknown-linux-musl/rcodesign" "$t/bin/"
           get "https://github.com/joseluisq/macosx-sdks/releases/download/$MACSDK/MacOSX$MACSDK.sdk.tar.xz" "$t/sdk.tar.xz" "$MACSDK_SHA256"
           tar -xJf "$t/sdk.tar.xz" -C "$t" && rm "$t"/*.tar.*
           sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq clang-18 lld-18 llvm-18 >/dev/null
