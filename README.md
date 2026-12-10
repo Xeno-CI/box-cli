@@ -2,7 +2,7 @@
 
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/xeno-ci/box-cli)
 
-**iOS and Android builds and tests for your coding agent, from any machine.** Claude Code, Codex, Cursor or any MCP client runs `box build`, `box test` or `box screenshot` from Windows, Linux or macOS; the iOS job runs in Xcode on a real Mac, the Android job on an emulator, and the result comes back to the agent: compile errors as `file:line`, one line per test, screenshots, and a running app it can read, tap, type into and swipe.
+**iOS and macOS app builds and tests for your coding agent, from any machine.** Claude Code, Codex, Cursor or any MCP client runs `box build`, `box test` or `box screenshot` from Windows, Linux or macOS; the job runs in Xcode on a real Mac, and the result comes back to the agent: compile errors as `file:line`, one line per test, screenshots, and a running app it can read, tap, type into and swipe.
 
 ## Set up
 
@@ -40,7 +40,7 @@ codex plugin add box@xenoci
 
 ```sh
 npm install -g --prefix ~/.local @xenoci/box   # without Node: see https://docs.xenobox.dev/ios/install
-box login        # GitHub sign-in; your first sign-in adds $10 of credit, good for 1 year (once per GitHub account). That is about 200 iOS minutes or 500 Android minutes.
+box login        # GitHub sign-in; your first sign-in adds $10 of credit, good for 1 year (once per GitHub account).
 box setup        # box notes in CLAUDE.md / AGENTS.md, the skill for Claude Code and Codex, a Cursor rule
 ```
 
@@ -75,11 +75,11 @@ Sign in with `box login` (or the MCP `login` tool), or set `BOX_API_KEY` as a se
 
 ## How it works
 
-`box` sends the project folder (changed files only, `.gitignore` respected, `.env` never sent) to our machines and runs the job there: Xcode on a real Mac for iOS, an emulator on Linux for Android. Results are saved under `.box/out/<job>/` in your project. When a command fails, box sends a short error report (command, exit code, timings, version, OS, error code; no code, file contents, paths or environment values); turn it off with `box telemetry off`, `BOX_TELEMETRY=0` or `DO_NOT_TRACK=1`.
+`box` sends the project folder (changed files only, `.gitignore` respected, `.env` never sent) to our machines and runs the job there: Xcode on a real Mac. Results are saved under `.box/out/<job>/` in your project. When a command fails, box sends a short error report (command, exit code, timings, version, OS, error code; no code, file contents, paths or environment values); turn it off with `box telemetry off`, `BOX_TELEMETRY=0` or `DO_NOT_TRACK=1`.
 
 ## Pricing
 
-Prepaid USD balance; only the time a build or test runs is charged, per started minute. `box status` shows your balance and the current per-minute rates, and https://xenobox.dev lists the prices. Your first sign-in adds $10 of credit, good for 1 year (once per GitHub account). That is about 200 iOS minutes or 500 Android minutes.
+Prepaid USD balance; only the time a build or test runs is charged, per started minute. `box status` shows your balance and the current per-minute rates, and https://xenobox.dev lists the prices. Your first sign-in adds $10 of credit, good for 1 year (once per GitHub account).
 
 ## This repository
 

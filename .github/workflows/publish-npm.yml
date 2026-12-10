@@ -100,7 +100,7 @@ jobs:
               state=$(src "compare/$next_src...$prod" --jq .status)
               echo "production $prod vs next $next source $next_src: $state"
               if [ "$state" = ahead ] || [ "$state" = identical ]; then
-                echo "production runs the source of next $next: npm dist-tag add @xenoci/box@$next latest" | tee -a "$GITHUB_STEP_SUMMARY"
+                echo "production runs the source of next $next: shared/ops/deploy/box-latest.sh $next (moves npm latest and xenobox.dev/download/latest together)" | tee -a "$GITHUB_STEP_SUMMARY"
               fi
             else
               echo "next $next: source ${next_src:-unknown}, production ${prod:-unknown}; latest stays $latest"
@@ -116,6 +116,11 @@ jobs:
               if [ "$pa" -ge 99 ]; then ver="$ma.$((mi + 1)).0"; else ver="$ma.$mi.$((pa + 1))"; fi
               echo "$changed box/cli files changed since $last_src: patch $ver"
             fi
+          fi
+          all_versions=$(curl -fsSL --retry 3 https://registry.npmjs.org/@xenoci%2fbox | jq -r '.versions | keys[]')
+          if [ -n "$ver" ] && printf '%s\n' "$all_versions" | grep -qx "$ver"; then
+            echo "@xenoci/box@$ver is already on npm (a deprecated version stays taken; npm never takes the same number twice): set box/cli/Cargo.toml on dev to the next free version" | tee -a "$GITHUB_STEP_SUMMARY"
+            ver=""
           fi
           if [ -n "$ver" ] && [ -n "$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "\"Automatic release $ver\" in:title" --json number --jq '.[].number')" ]; then
             echo "an open issue reports $ver failed; close it to retry"; ver=""
@@ -175,9 +180,9 @@ jobs:
           tar -xzf "$t/rc.tar.gz" -C "$t" && mv "$t/apple-codesign-$APPLE_CODESIGN_VERSION-x86_64-unknown-linux-musl/rcodesign" "$t/bin/"
           get "https://github.com/joseluisq/macosx-sdks/releases/download/$MACSDK/MacOSX$MACSDK.sdk.tar.xz" "$t/sdk.tar.xz" "$MACSDK_SHA256"
           tar -xJf "$t/sdk.tar.xz" -C "$t" && rm "$t"/*.tar.*
-          sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq clang-18 lld-18 llvm-18 >/dev/null
+          sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq clang-21 lld-21 llvm-21 >/dev/null
           echo "$t/bin" >> "$GITHUB_PATH"
-          echo /usr/lib/llvm-18/bin >> "$GITHUB_PATH"
+          echo /usr/lib/llvm-21/bin >> "$GITHUB_PATH"
           echo "SDKROOT=$t/MacOSX$MACSDK.sdk" >> "$GITHUB_ENV"
           rustup toolchain install "$RUST" --profile minimal --no-self-update \
             -t x86_64-unknown-linux-musl,aarch64-unknown-linux-musl,aarch64-apple-darwin,x86_64-apple-darwin,x86_64-pc-windows-msvc,aarch64-pc-windows-msvc
@@ -284,14 +289,25 @@ jobs:
           echo "LISTED ${listed:-none}"
           [ "$listed" = "$VERSION" ]
           h="$(mktemp -d)"
-          got="$(cd "$h" && env -i PATH="$PATH" HOME="$h" npm_config_cache="$h/.npm" npx -y "@xenoci/box@$VERSION" --version)"
+          npx_clean() {
+            local spec=$1 cache=$2 got="" try
+            for try in 1 2 3 4 5; do
+              rm -rf "$h/$cache"
+              got="$(cd "$h" && env -i PATH="$PATH" HOME="$h" npm_config_cache="$h/$cache" npx -y --prefer-online "$spec" --version 2>/dev/null | tail -1)" || true
+              [ "$got" = "box $VERSION" ] && break
+              echo "npx $spec try $try: '${got}', npm metadata may lag; again in 30 s" >&2
+              sleep 30
+            done
+            printf '%s' "$got"
+          }
+          got="$(npx_clean "@xenoci/box@$VERSION" .npm)"
           echo "NPX_CLEAN_HOME=$got"
           [ "$got" = "box $VERSION" ]
-          got="$(cd "$h" && env -i PATH="$PATH" HOME="$h" npm_config_cache="$h/.npm2" npx -y "@xenoci/box@$TAG" --version)"
+          got="$(npx_clean "@xenoci/box@$TAG" .npm2)"
           echo "NPX_TAG_$TAG=$got"
           [ "$got" = "box $VERSION" ]
           if [ "$TAG" = next ]; then
-            echo "@xenoci/box@$VERSION is on next (source $SHA). 운영 box 판 확인되면 latest 로: npm dist-tag add @xenoci/box@$VERSION latest" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "@xenoci/box@$VERSION is on next (source $SHA). 운영 box 판 확인되면 latest 로: shared/ops/deploy/box-latest.sh $VERSION (npm latest 와 xenobox.dev/download/latest 를 같이 옮김)" | tee -a "$GITHUB_STEP_SUMMARY"
           fi
       - name: Undo on failure
         if: failure() && env.ACTION != 'hand'

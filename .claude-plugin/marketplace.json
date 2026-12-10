@@ -1,6 +1,6 @@
 {
   "name": "xenoci",
-  "description": "box by IDEALAB: iOS and Android builds and tests for your coding agent",
+  "description": "box by IDEALAB: iOS and macOS app builds and tests for your coding agent",
   "owner": {
     "name": "IDEALAB",
     "url": "https://xenobox.dev"
@@ -9,7 +9,7 @@
     {
       "name": "box",
       "source": "./",
-      "description": "Build, test, screenshot and drive iOS and Android apps on a real Mac or an emulator, from any machine"
+      "description": "Build, test, screenshot and drive iOS and macOS apps on a real Mac, from any machine"
     }
   ]
 }

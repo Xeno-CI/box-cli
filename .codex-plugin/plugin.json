@@ -1,7 +1,7 @@
 {
   "name": "box",
   "version": "0.1.68",
-  "description": "Build, test, screenshot and debug iOS and Android apps from any machine: your coding agent runs Xcode on a real Mac and gets the result back.",
+  "description": "Build, test, screenshot and debug iOS and macOS apps from any machine: your coding agent runs Xcode on a real Mac and gets the result back.",
   "author": {
     "name": "IDEALAB",
     "url": "https://xenobox.dev"
@@ -11,7 +11,7 @@
   "license": "MIT",
   "keywords": [
     "ios",
-    "android",
+    "macos",
     "xcode",
     "simulator",
     "emulator",
@@ -21,8 +21,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "box",
-    "shortDescription": "iOS and Android builds and tests for your agent",
-    "longDescription": "box sends your project folder (changed files only, .gitignore respected, .env never sent) to a real Mac running Xcode, or to an Android emulator, and returns the result: compile errors as file:line, one line per test, screenshots, and a running app your agent can describe, tap, type into and swipe. Works from Windows, Linux and macOS. Prepaid balance, charged per started minute of build and test time only. The skill runs the box CLI; install it with npm install -g @xenoci/box (other ways: https://docs.xenobox.dev/ios/install).",
+    "shortDescription": "iOS and macOS app builds and tests for your agent",
+    "longDescription": "box sends your project folder (changed files only, .gitignore respected, .env never sent) to a real Mac running Xcode and returns the result: compile errors as file:line, one line per test, screenshots, and a running app your agent can describe, tap, type into and swipe. Works from Windows, Linux and macOS. Prepaid balance, charged per started minute of build and test time only. The skill runs the box CLI; install it with npm install -g @xenoci/box (other ways: https://docs.xenobox.dev/ios/install).",
     "developerName": "IDEALAB",
     "category": "Developer Tools",
     "capabilities": [
