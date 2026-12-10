@@ -1,0 +1,26 @@
+.claude-plugin/marketplace.json
+  h_e90f0321dd544b 3,12
+.claude-plugin/plugin.json
+  h_e90f0321dd544b 5,15
+.codex-plugin/plugin.json
+  h_e90f0321dd544b 4,14,24-25
+README.md
+  h_e90f0321dd544b 5,43,78,82
+npm/README.md
+  h_e90f0321dd544b 3
+npm/package.json
+  h_e90f0321dd544b 4,22
+server.json
+  h_e90f0321dd544b 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "861452d3ab77a577283e2009b3a7ad661c162f21",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
