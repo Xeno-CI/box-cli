@@ -8,7 +8,7 @@
 
 The quickest way: paste this into your agent
 
-> Set up XenoCI Box with https://docs.xenoci.com/setup
+> Set up XenoCI Box with https://docs.xenobox.dev/setup
 
 Or pick your client:
 
@@ -39,7 +39,7 @@ codex plugin add box@xenoci
 **The CLI** (Windows, Linux and macOS, x64 and arm64):
 
 ```sh
-npm install -g --prefix ~/.local @xenoci/box   # without Node: see https://docs.xenoci.com/ios/install
+npm install -g --prefix ~/.local @xenoci/box   # without Node: see https://docs.xenobox.dev/ios/install
 box login        # GitHub sign-in; your first sign-in adds $10 of credit, good for 1 year (once per GitHub account).
 box setup        # box notes in CLAUDE.md / AGENTS.md, the skill for Claude Code and Codex, a Cursor rule
 ```
@@ -79,13 +79,13 @@ Sign in with `box login` (or the MCP `login` tool), or set `BOX_API_KEY` as a se
 
 ## Pricing
 
-Prepaid USD balance; only the time a build or test runs is charged, per started minute. `box status` shows your balance and the current per-minute rates, and https://xenoci.com lists the prices. Your first sign-in adds $10 of credit, good for 1 year (once per GitHub account).
+Prepaid USD balance; only the time a build or test runs is charged, per started minute. `box status` shows your balance and the current per-minute rates, and https://xenobox.dev lists the prices. Your first sign-in adds $10 of credit, good for 1 year (once per GitHub account).
 
 ## This repository
 
 The open parts of box: the Claude Code plugin (`.claude-plugin/`, `skills/`, `.mcp.json`), the Codex plugin (`.codex-plugin/`, `.agents/plugins/`), the `@xenoci/box` npm package (`npm/`, which carries the CLI binaries inside the package, checked against SHA256SUMS when it is published), the MCP Registry entry (`server.json`), `install.sh` and `install.ps1`. The CLI source and the service are not published here.
 
-Report bugs and ask questions in [Issues](https://github.com/Xeno-CI/box-cli/issues), or run `box feedback "<note>"` to send a note with your last job attached. By using box you agree to the [Terms](https://xenoci.com/terms) and [Privacy Policy](https://xenoci.com/privacy). box is made by IDEALAB. MIT licensed.
+Report bugs and ask questions in [Issues](https://github.com/Xeno-CI/box-cli/issues), or run `box feedback "<note>"` to send a note with your last job attached. By using box you agree to the [Terms](https://xenobox.dev/terms) and [Privacy Policy](https://xenobox.dev/privacy). box is made by IDEALAB. MIT licensed.
 
 ---
 

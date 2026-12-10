@@ -1,4 +1,4 @@
-# Installs box on clean Windows runners the way a Windows user does, from production: `irm https://xenoci.com/install.ps1 | iex`
+# Installs box on clean Windows runners the way a Windows user does, from production: `irm https://xenobox.dev/install.ps1 | iex`
 # in Windows PowerShell 5.1, then box from PowerShell and cmd. `expect` is the version box --version must print.
 #   gh workflow run test-install-ps1.yml -R Xeno-CI/box-cli -f expect=0.1.51
 name: Test install.ps1
@@ -21,11 +21,11 @@ jobs:
         os: [windows-latest, windows-11-arm]
     runs-on: ${{ matrix.os }}
     steps:
-      - name: irm https://xenoci.com/install.ps1 | iex (Windows PowerShell 5.1)
+      - name: irm https://xenobox.dev/install.ps1 | iex (Windows PowerShell 5.1)
         shell: powershell
         run: |
           if (Get-Command box -ErrorAction SilentlyContinue) { throw 'box is already on this runner' }
-          irm https://xenoci.com/install.ps1 | iex
+          irm https://xenobox.dev/install.ps1 | iex
           $bin = "$env:USERPROFILE\.local\bin"
           $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
           if (-not (@($userPath -split ';' | ForEach-Object { $_.TrimEnd('\') }) -contains $bin.TrimEnd('\'))) { throw "user PATH lacks ${bin}: $userPath" }

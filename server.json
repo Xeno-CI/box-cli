@@ -7,7 +7,7 @@
     "url": "https://github.com/Xeno-CI/box-cli",
     "source": "github"
   },
-  "websiteUrl": "https://xenoci.com",
+  "websiteUrl": "https://xenobox.dev",
   "version": "0.1.68",
   "packages": [
     {

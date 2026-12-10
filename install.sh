@@ -1,17 +1,17 @@
 #!/bin/sh
 # box installer: picks the binary for this OS and CPU, checks it against SHA256SUMS, and puts it at ~/.local/bin/box.
-# Usage: curl -fsSL https://xenoci.com/install.sh | sh
-# From xenoci.com the binary comes from the npm package @xenoci/box (the same files and SHA256SUMS; 현수 11-29: install
+# Usage: curl -fsSL https://xenobox.dev/install.sh | sh
+# From xenobox.dev the binary comes from the npm package @xenoci/box (the same files and SHA256SUMS; 현수 11-29: install
 # from npm), read straight from the npm registry so no Node is needed: the tarball is checked against the registry's
 # sha512 before the binary inside is checked against SHA256SUMS. From another server (dev, a self-hosted box) it comes
 # from that server's /download, which carries that server's own builds.
 # BOX_VERSION=<version> pins a version (default: latest). BOX_INSTALL_DIR changes the target folder.
 # Installed from another server (dev, a self-hosted box), its API address goes to ~/.config/box/api, so the installed box
-# talks to the server it came from. From xenoci.com no address is written and an earlier one is removed: box's own
-# default (api.xenoci.com, where machine calls go; sign-in pages stay on xenoci.com) is used, and follows later releases.
+# talks to the server it came from. From xenobox.dev no address is written and an earlier one is removed: box's own
+# default (api.xenobox.dev, where machine calls go; sign-in pages stay on xenobox.dev) is used, and follows later releases.
 set -eu
 
-origin="${BOX_ORIGIN:-https://xenoci.com}"
+origin="${BOX_ORIGIN:-https://xenobox.dev}"
 version="${BOX_VERSION:-latest}"
 dir="${BOX_INSTALL_DIR:-$HOME/.local/bin}"
 
@@ -32,7 +32,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 sha256() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | awk '{print $1}'; else shasum -a 256 "$1" | awk '{print $1}'; fi; }
 
-if [ "${origin%/}" = https://xenoci.com ]; then
+if [ "${origin%/}" = https://xenobox.dev ] || [ "${origin%/}" = https://xenoci.com ]; then
   registry="${BOX_NPM_REGISTRY:-https://registry.npmjs.org}"
   meta=$(curl -fsSL "$registry/@xenoci/box/$version") || { echo "box: could not reach $registry (@xenoci/box@$version)" >&2; exit 3; }
   field() { printf '%s' "$meta" | tr ',{}' '\n\n\n' | sed -n "s/^ *\"$1\": *\"\([^\"]*\)\".*/\1/p" | head -1; }
@@ -60,8 +60,8 @@ chmod +x "$tmp/$name"
 mv "$tmp/$name" "$dir/box"
 conf="${BOX_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/box}"
 mkdir -p "$conf"
-if [ "${origin%/}" = https://xenoci.com ]; then
-  rm -f "$conf/api"; api=https://api.xenoci.com/api
+if [ "${origin%/}" = https://xenobox.dev ] || [ "${origin%/}" = https://xenoci.com ]; then
+  rm -f "$conf/api"; api=https://api.xenobox.dev/api
 else
   api="${origin%/}/api"; printf '%s\n' "$api" > "$conf/api"
 fi

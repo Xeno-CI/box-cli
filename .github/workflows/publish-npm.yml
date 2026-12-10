@@ -6,14 +6,14 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: box version already under xenoci.com/download to publish by hand; empty runs the automatic release
+        description: box version already under xenobox.dev/download to publish by hand; empty runs the automatic release
         required: false
       tag:
         description: npm dist-tag for a hand publish (next or latest)
         required: false
         default: latest
       source:
-        description: where the hand-published release files are (default https://xenoci.com/download/<version>)
+        description: where the hand-published release files are (default https://xenobox.dev/download/<version>)
         required: false
       dry_ref:
         description: build this xenoci commit only (no tag, no npm) to check the build
@@ -246,16 +246,16 @@ jobs:
         run: |
           src="$SOURCE"; [ "$ACTION" = build ] && src="$RUNNER_TEMP/dist"
           sh npm/prepare.sh "$VERSION" ${src:+"$src"}
-      - name: Install the packed tarball with xenoci.com unreachable
+      - name: Install the packed tarball with xenobox.dev unreachable
         run: |
           set -euo pipefail
           (cd npm && npm pack --pack-destination "$RUNNER_TEMP")
-          echo '127.0.0.1 xenoci.com api.xenoci.com' | sudo tee -a /etc/hosts
+          echo '127.0.0.1 xenobox.dev api.xenobox.dev' | sudo tee -a /etc/hosts
           prefix="$RUNNER_TEMP/p"
           npm install -g --prefix "$prefix" "$RUNNER_TEMP/xenoci-box-$VERSION.tgz"
           got="$("$prefix/bin/box" --version)"
           [ "$got" = "box $VERSION" ] || { echo "installed box prints '$got'"; exit 1; }
-          sudo sed -i '/127.0.0.1 xenoci.com api.xenoci.com/d' /etc/hosts
+          sudo sed -i '/127.0.0.1 xenobox.dev api.xenobox.dev/d' /etc/hosts
           echo "INSTALLED=$got"
       - name: Publish
         working-directory: npm
