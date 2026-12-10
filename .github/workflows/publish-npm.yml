@@ -100,7 +100,7 @@ jobs:
               state=$(src "compare/$next_src...$prod" --jq .status)
               echo "production $prod vs next $next source $next_src: $state"
               if [ "$state" = ahead ] || [ "$state" = identical ]; then
-                echo "production runs the source of next $next: npm dist-tag add @xenoci/box@$next latest" | tee -a "$GITHUB_STEP_SUMMARY"
+                echo "production runs the source of next $next: shared/ops/deploy/box-latest.sh $next (moves npm latest and xenobox.dev/download/latest together)" | tee -a "$GITHUB_STEP_SUMMARY"
               fi
             else
               echo "next $next: source ${next_src:-unknown}, production ${prod:-unknown}; latest stays $latest"
@@ -307,7 +307,7 @@ jobs:
           echo "NPX_TAG_$TAG=$got"
           [ "$got" = "box $VERSION" ]
           if [ "$TAG" = next ]; then
-            echo "@xenoci/box@$VERSION is on next (source $SHA). 운영 box 판 확인되면 latest 로: npm dist-tag add @xenoci/box@$VERSION latest" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "@xenoci/box@$VERSION is on next (source $SHA). 운영 box 판 확인되면 latest 로: shared/ops/deploy/box-latest.sh $VERSION (npm latest 와 xenobox.dev/download/latest 를 같이 옮김)" | tee -a "$GITHUB_STEP_SUMMARY"
           fi
       - name: Undo on failure
         if: failure() && env.ACTION != 'hand'
