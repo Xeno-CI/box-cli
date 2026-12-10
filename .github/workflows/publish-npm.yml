@@ -117,6 +117,11 @@ jobs:
               echo "$changed box/cli files changed since $last_src: patch $ver"
             fi
           fi
+          all_versions=$(curl -fsSL --retry 3 https://registry.npmjs.org/@xenoci%2fbox | jq -r '.versions | keys[]')
+          if [ -n "$ver" ] && printf '%s\n' "$all_versions" | grep -qx "$ver"; then
+            echo "@xenoci/box@$ver is already on npm (a deprecated version stays taken; npm never takes the same number twice): set box/cli/Cargo.toml on dev to the next free version" | tee -a "$GITHUB_STEP_SUMMARY"
+            ver=""
+          fi
           if [ -n "$ver" ] && [ -n "$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "\"Automatic release $ver\" in:title" --json number --jq '.[].number')" ]; then
             echo "an open issue reports $ver failed; close it to retry"; ver=""
           fi
