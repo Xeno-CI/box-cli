@@ -1,6 +1,6 @@
 # @xenoci/box
 
-The box CLI and MCP server for coding agents: build, test, screenshot and drive iOS and Android apps from Windows, Linux or macOS. iOS jobs run in Xcode on a real Mac.
+The box CLI and MCP server for coding agents: build, test, screenshot and drive iOS and macOS apps from Windows, Linux or macOS. iOS jobs run in Xcode on a real Mac.
 
 ```json
 { "mcpServers": { "box": { "command": "npx", "args": ["-y", "@xenoci/box", "mcp"] } } }

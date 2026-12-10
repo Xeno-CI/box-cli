@@ -175,9 +175,9 @@ jobs:
           tar -xzf "$t/rc.tar.gz" -C "$t" && mv "$t/apple-codesign-$APPLE_CODESIGN_VERSION-x86_64-unknown-linux-musl/rcodesign" "$t/bin/"
           get "https://github.com/joseluisq/macosx-sdks/releases/download/$MACSDK/MacOSX$MACSDK.sdk.tar.xz" "$t/sdk.tar.xz" "$MACSDK_SHA256"
           tar -xJf "$t/sdk.tar.xz" -C "$t" && rm "$t"/*.tar.*
-          sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq clang-18 lld-18 llvm-18 >/dev/null
+          sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq clang-21 lld-21 llvm-21 >/dev/null
           echo "$t/bin" >> "$GITHUB_PATH"
-          echo /usr/lib/llvm-18/bin >> "$GITHUB_PATH"
+          echo /usr/lib/llvm-21/bin >> "$GITHUB_PATH"
           echo "SDKROOT=$t/MacOSX$MACSDK.sdk" >> "$GITHUB_ENV"
           rustup toolchain install "$RUST" --profile minimal --no-self-update \
             -t x86_64-unknown-linux-musl,aarch64-unknown-linux-musl,aarch64-apple-darwin,x86_64-apple-darwin,x86_64-pc-windows-msvc,aarch64-pc-windows-msvc
