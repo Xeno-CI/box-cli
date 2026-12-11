@@ -52,7 +52,7 @@ jobs:
         with:
           app-id: ${{ vars.XCI_READ_APP_ID }}
           private-key: ${{ secrets.XCI_READ_APP_KEY }}
-          owner: Xeno-CI
+          owner: ${{ github.repository_owner }}
           repositories: xenoci
       - uses: actions/setup-node@v5
         with:
@@ -155,7 +155,7 @@ jobs:
         with:
           app-id: ${{ vars.XCI_READ_APP_ID }}
           private-key: ${{ secrets.XCI_READ_APP_KEY }}
-          owner: Xeno-CI
+          owner: ${{ github.repository_owner }}
           repositories: xenoci
       - uses: actions/checkout@v5
         with:
