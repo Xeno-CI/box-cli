@@ -1,0 +1,24 @@
+.github/workflows/publish-npm.yml
+  h_e90f0321dd544b 255,260-267,271-278,282-283,285,288,290,298,301,303,315-319,321,328
+README.md
+  h_e90f0321dd544b 34,42
+SECURITY.md
+  h_e90f0321dd544b 18
+npm/README.md
+  h_e90f0321dd544b 1,6,9
+npm/bin/box.js
+  h_e90f0321dd544b 9-10,33,37
+npm/package.json
+  h_e90f0321dd544b 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9630397555662311816a66f601e7d0ec6bfb4eef",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
