@@ -1,5 +1,5 @@
 {
-  "name": "@xenoci/box",
+  "name": "xenobox",
   "version": "0.1.46",
   "description": "box CLI and MCP server: iOS and macOS app builds and tests for your coding agent, from any machine. The binaries ship inside this package.",
   "mcpName": "io.github.Xeno-CI/box",
