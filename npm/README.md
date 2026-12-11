@@ -1,12 +1,12 @@
-# @xenoci/box
+# xenobox
 
 The box CLI and MCP server for coding agents: build, test, screenshot and drive iOS and macOS apps from Windows, Linux or macOS. iOS jobs run in Xcode on a real Mac.
 
 ```json
-{ "mcpServers": { "box": { "command": "npx", "args": ["-y", "@xenoci/box", "mcp"] } } }
+{ "mcpServers": { "box": { "command": "npx", "args": ["-y", "xenobox", "mcp"] } } }
 ```
 
-`npx -y @xenoci/box <command>` runs any box command; to keep `box` on your PATH without `sudo`, run `npm install -g --prefix ~/.local @xenoci/box` (it lands in `~/.local/bin/box`). The package carries the box binaries for Windows, Linux and macOS (x64 and arm64) with their SHA256SUMS, so nothing else is downloaded and no install script runs; the package version is the box version. Update with the same `npm install` line and `@latest`.
+`npx -y xenobox <command>` runs any box command; to keep `box` on your PATH without `sudo`, run `npm install -g --prefix ~/.local xenobox` (it lands in `~/.local/bin/box`). The package carries the box binaries for Windows, Linux and macOS (x64 and arm64) with their SHA256SUMS, so nothing else is downloaded and no install script runs; the package version is the box version. Update with the same `npm install` line and `@latest`.
 
 Docs and source of this package: https://github.com/Xeno-CI/box-cli · Setup: https://xenobox.dev/setup
 

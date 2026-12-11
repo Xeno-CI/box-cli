@@ -15,7 +15,7 @@ still happens on the latest version before reporting.
 ## Scope
 
 - The Claude Code and Codex plugins in this repository
-- The npm package `@xenoci/box`
+- The npm packages `xenobox` and `@xenoci/box` (the same releases under the old name)
 - The `box` CLI
 
 Problems with the box service itself (xenobox.dev) can be reported to the same

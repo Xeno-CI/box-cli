@@ -31,7 +31,7 @@ codex plugin add box@xenoci
 ```json
 {
   "mcpServers": {
-    "box": { "command": "npx", "args": ["-y", "@xenoci/box", "mcp"] }
+    "box": { "command": "npx", "args": ["-y", "xenobox", "mcp"] }
   }
 }
 ```
@@ -39,7 +39,7 @@ codex plugin add box@xenoci
 **The CLI** (Windows, Linux and macOS, x64 and arm64):
 
 ```sh
-npm install -g --prefix ~/.local @xenoci/box   # without Node: see https://docs.xenobox.dev/ios/install
+npm install -g --prefix ~/.local xenobox   # without Node: see https://docs.xenobox.dev/ios/install
 box login        # GitHub sign-in; your first sign-in adds $10 of credit, good for 1 year (once per GitHub account).
 box setup        # box notes in CLAUDE.md / AGENTS.md, the skill for Claude Code and Codex, a Cursor rule
 ```

@@ -252,30 +252,42 @@ jobs:
           (cd npm && npm pack --pack-destination "$RUNNER_TEMP")
           echo '127.0.0.1 xenobox.dev api.xenobox.dev' | sudo tee -a /etc/hosts
           prefix="$RUNNER_TEMP/p"
-          npm install -g --prefix "$prefix" "$RUNNER_TEMP/xenoci-box-$VERSION.tgz"
+          npm install -g --prefix "$prefix" "$RUNNER_TEMP/xenobox-$VERSION.tgz"
           got="$("$prefix/bin/box" --version)"
           [ "$got" = "box $VERSION" ] || { echo "installed box prints '$got'"; exit 1; }
           sudo sed -i '/127.0.0.1 xenobox.dev api.xenobox.dev/d' /etc/hosts
           echo "INSTALLED=$got"
-      - name: Publish
-        working-directory: npm
+      - name: The same release under the old name @xenoci/box
         run: |
           set -euo pipefail
-          if npm view "@xenoci/box@$VERSION" version >/dev/null 2>&1; then
-            echo "@xenoci/box@$VERSION is on npm already, not published again"
-          else
-            npm publish --access public --provenance --tag "$TAG"
-          fi
+          rm -rf "$RUNNER_TEMP/legacy" && cp -R npm "$RUNNER_TEMP/legacy"
+          cd "$RUNNER_TEMP/legacy"
+          node -e 'const f="package.json",j=JSON.parse(require("fs").readFileSync(f));j.name="@xenoci/box";require("fs").writeFileSync(f,JSON.stringify(j,null,2)+"\n")'
+          { printf '# @xenoci/box\n\nThis package is now published as [xenobox](https://www.npmjs.com/package/xenobox). This name keeps getting the same releases, so existing installs and `npx -y @xenoci/box mcp` keep working; new installs: `npm install -g --prefix ~/.local xenobox`.\n\n'; tail -n +2 README.md; } > README.new && mv README.new README.md
+          echo "LEGACY_PACKAGE=$(node -p 'require("./package.json").name')"
+      - name: Publish
+        run: |
+          set -euo pipefail
+          for dir in npm "$RUNNER_TEMP/legacy"; do
+            name="$(node -p "require('$dir/package.json').name")"
+            if npm view "$name@$VERSION" version >/dev/null 2>&1; then
+              echo "$name@$VERSION is on npm already, not published again"
+            else
+              (cd "$dir" && npm publish --access public --provenance --tag "$TAG")
+            fi
+          done
       - name: The tag names the version and a clean HOME runs it with npx
         run: |
           set -euo pipefail
+          h="$(mktemp -d)"
+          for pkg in xenobox @xenoci/box; do
           for _ in $(seq 60); do
-            now="$(npm view @xenoci/box "dist-tags.$TAG" 2>/dev/null || true)"
+            now="$(npm view "$pkg" "dist-tags.$TAG" 2>/dev/null || true)"
             [ "$now" = "$VERSION" ] && break; sleep 10
           done
-          echo "DIST_TAG $TAG=$now"
+          echo "DIST_TAG $pkg $TAG=$now"
           [ "$now" = "$VERSION" ]
-          tgz="https://registry.npmjs.org/@xenoci/box/-/box-$VERSION.tgz"
+          tgz="https://registry.npmjs.org/$pkg/-/${pkg##*/}-$VERSION.tgz"
           for _ in $(seq 90); do
             code="$(curl -s -o /dev/null -w '%{http_code}' "$tgz" || true)"
             [ "$code" = 200 ] && break; sleep 20
@@ -283,12 +295,12 @@ jobs:
           echo "TARBALL $code $tgz"
           [ "$code" = 200 ]
           for _ in $(seq 90); do
-            listed="$(npm view "@xenoci/box@$VERSION" version --prefer-online 2>/dev/null || true)"
+            listed="$(npm view "$pkg@$VERSION" version --prefer-online 2>/dev/null || true)"
             [ "$listed" = "$VERSION" ] && break; sleep 20
           done
-          echo "LISTED ${listed:-none}"
+          echo "LISTED $pkg ${listed:-none}"
           [ "$listed" = "$VERSION" ]
-          h="$(mktemp -d)"
+          done
           npx_clean() {
             local spec=$1 cache=$2 got="" try
             for try in 1 2 3 4 5; do
@@ -300,21 +312,20 @@ jobs:
             done
             printf '%s' "$got"
           }
-          got="$(npx_clean "@xenoci/box@$VERSION" .npm)"
-          echo "NPX_CLEAN_HOME=$got"
-          [ "$got" = "box $VERSION" ]
-          got="$(npx_clean "@xenoci/box@$TAG" .npm2)"
-          echo "NPX_TAG_$TAG=$got"
-          [ "$got" = "box $VERSION" ]
+          for spec in "xenobox@$VERSION" "xenobox@$TAG" "@xenoci/box@$VERSION" "@xenoci/box@$TAG"; do
+            got="$(npx_clean "$spec" ".npm-$(echo "$spec" | tr -c 'a-z0-9' -)")"
+            echo "NPX_CLEAN_HOME $spec=$got"
+            [ "$got" = "box $VERSION" ]
+          done
           if [ "$TAG" = next ]; then
-            echo "@xenoci/box@$VERSION is on next (source $SHA). 운영 box 판 확인되면 latest 로: shared/ops/deploy/box-latest.sh $VERSION (npm latest 와 xenobox.dev/download/latest 를 같이 옮김)" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "xenobox@$VERSION and @xenoci/box@$VERSION are on next (source $SHA). 운영 box 판 확인되면 latest 로: shared/ops/deploy/box-latest.sh $VERSION (npm latest 와 xenobox.dev/download/latest 를 같이 옮김)" | tee -a "$GITHUB_STEP_SUMMARY"
           fi
       - name: Undo on failure
         if: failure() && env.ACTION != 'hand'
         env:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          if [ "$ACTION" = build ] && ! npm view "@xenoci/box@$VERSION" version >/dev/null 2>&1; then gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/v$VERSION" && echo "DELETED v$VERSION"; fi
+          if [ "$ACTION" = build ] && ! npm view "xenobox@$VERSION" version >/dev/null 2>&1 && ! npm view "@xenoci/box@$VERSION" version >/dev/null 2>&1; then gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/v$VERSION" && echo "DELETED v$VERSION"; fi
           gh issue create -R "$GITHUB_REPOSITORY" --title "Automatic release $VERSION ($TAG) failed" --body "$RUN_URL" || true
 
   build-failed:
