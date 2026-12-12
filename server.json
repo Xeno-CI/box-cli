@@ -8,12 +8,12 @@
     "source": "github"
   },
   "websiteUrl": "https://xenobox.dev",
-  "version": "0.1.68",
+  "version": "0.2.13",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@xenoci/box",
-      "version": "0.1.68",
+      "version": "0.2.13",
       "transport": {
         "type": "stdio"
       },
