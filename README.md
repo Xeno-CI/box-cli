@@ -80,7 +80,7 @@ Sign in with `box login` (or the MCP `login` tool), or set `BOX_API_KEY` as a se
 
 ## Pricing
 
-Each GitHub organization gets $10 of Mac time free every month (it does not roll over). After that it is prepaid: top up at least $5, and iOS build and test time costs $0.05 per minute, billed by the second. Jobs are billed to a GitHub organization; put personal repositories in an organization. `box status` shows your balance, and https://xenobox.dev lists the prices.
+It is prepaid with no free credit: top up at least $5 (in $1 steps), and iOS build and test time costs $0.025 per minute, billed by the second. Jobs are billed to a GitHub organization; put personal repositories in an organization. `box status` shows your balance, and https://xenobox.dev lists the prices.
 
 ## This repository
 
