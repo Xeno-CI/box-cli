@@ -38,5 +38,8 @@
   "author": "IDEALAB (https://xenobox.dev)",
   "publishConfig": {
     "access": "public"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
   }
 }
