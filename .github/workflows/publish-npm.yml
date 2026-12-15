@@ -261,10 +261,16 @@ jobs:
         working-directory: npm
         run: |
           set -euo pipefail
+          doc=$(node -e 'const p=require("./package.json");const f=require("fs");const n=["README.md","README","README.html"].find(x=>f.existsSync(x));if(!n)process.exit(2);p.readme=f.readFileSync(n,"utf8");p.readmeFilename=n;process.stdout.write(JSON.stringify(p))')
           if npm view "@xenoci/box@$VERSION" version >/dev/null 2>&1; then
             echo "@xenoci/box@$VERSION is on npm already, not published again"
           else
-            npm publish --access public --provenance --tag "$TAG"
+            npm publish --access public --provenance --tag "$TAG" <<<"$doc"
+            got=$(npm view "@xenoci/box@$VERSION" readme 2>/dev/null || true)
+            case "$got" in
+              *xenobox.dev*) echo "REGISTRY_README=ok" ;;
+              *) echo "npm stored no readme for @xenoci/box@$VERSION (readme.md is in the tarball; the registry readme field came back empty)"; exit 1 ;;
+            esac
           fi
       - name: The tag names the version and a clean HOME runs it with npx
         run: |
