@@ -288,6 +288,9 @@ jobs:
           done
           echo "LISTED ${listed:-none}"
           [ "$listed" = "$VERSION" ]
+          reg_readme="$(curl -fsSL "https://registry.npmjs.org/@xenoci%2fbox" | jq -r '.readme | length')"
+          [ "$reg_readme" -gt 0 ] || { echo "registry readme for @xenoci/box is empty ($reg_readme bytes) while the tarball carries README.md"; exit 1; }
+          echo "REGISTRY_README_BYTES=$reg_readme"
           h="$(mktemp -d)"
           npx_clean() {
             local spec=$1 cache=$2 got="" try
